@@ -9,9 +9,16 @@
    - en headers solo cuando una variable lo activa (`TRACE_QUERY_COUNTS=true`):
      `X-DB-Queries: 7` y `Server-Timing: db;dur=12.3`. Activa en CI y pruebas.
 2. **Presupuesto en pruebas.** Al crear o modificar un endpoint, una prueba de
-   integración registra el conteo en un caso habitual y en uno con muchas filas o
-   líneas. El conteo **no crece con N** (sin N+1). Fijarlo como aserción
-   (`expect(queries).toBeLessThanOrEqual(5)`), no como comentario.
+   integración mide el conteo con 1 línea y con muchas (20) y fija dos aserciones, no
+   comentarios:
+   - **no crece con N** (detecta el N+1 sin depender de un número):
+     `expect(many.queries).toBe(one.queries)`;
+   - **techo absoluto** con poco margen sobre el valor actual (detecta consultas
+     sobrantes que no dependen de N): `expect(one.queries).toBeLessThanOrEqual(12)`.
+     Si el endpoint mejora, bajar el techo en el mismo cambio.
+   Si el conteo crece por lotes legítimos (inserciones en bloques de 1000), el caso
+   grande queda bajo el tamaño de lote. Registrar ambos conteos en la salida de la
+   prueba.
 3. **Eliminar redundancias** (relecturas de la misma fila, consultas por fila, lecturas
    que el `RETURNING` ya trajo) preservando transacciones y consistencia.
 4. **Sin cascadas (waterfalls)**, en cliente y servidor. Una vista no encadena

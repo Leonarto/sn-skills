@@ -10,9 +10,10 @@ está aquí, buscar el equivalente en la documentación actual (context7) y agre
 | `pg` (node-postgres) | Envolver `client.query` / `pool.query`; acumular en `AsyncLocalStorage` | helper propio `withQueryCount` |
 | Prisma | `$extends({ query: { $allOperations } })` o `$on('query')` con `log: [{ emit: 'event', level: 'query' }]` | helper propio |
 | Drizzle | `logger: { logQuery }` en `drizzle(...)` + `AsyncLocalStorage` | helper propio |
-| Kysely | opción `log(event)` del constructor | helper propio |
+| Kysely | opción `log: (e) => recordQuery(e.queryDurationMillis)` del constructor | helper propio |
+| NestJS + Fastify | hook `onRequest` con `als.run(metrics, done)`; ver nota abajo | helper propio |
 | Supabase (cliente) | Cada llamada es un request HTTP: contar requests por vista; preferir RPC/vistas para evitar cascadas | contar `fetch` en pruebas |
-| Django | `connection.execute_wrapper` en middleware | `assertNumQueries(n)`; `django-debug-toolbar` en dev |
+| Django | `connection.execute_wrapper` en middleware | `assertNumQueries(n)` con el mismo `n` para 1 y N filas (cubre ambas aserciones); `django-debug-toolbar` en dev |
 | SQLAlchemy | evento `before_cursor_execute` + `contextvars` | fixture que cuenta eventos |
 | Rails | `ActiveSupport::Notifications.subscribe("sql.active_record")` | gem `bullet`, `assert_queries_count` (Rails 7.2+) |
 | Laravel | `DB::listen` en middleware; `Model::preventLazyLoading()` en dev | `DB::getQueryLog()` |
@@ -37,6 +38,17 @@ if (process.env.TRACE_QUERY_COUNTS === "true") {
   response.headers.set("Server-Timing", `db;dur=${metrics.databaseMs.toFixed(1)}`);
 }
 ```
+
+NestJS + Fastify. Nest trae su propia versión de `fastify`; si la app depende directo de
+otra, los tipos de `FastifyInstance` chocan. Patrón que funciona:
+
+- En `onRequest`, `als.run(metrics, done)`; guardar las métricas en un
+  `WeakMap<request, Metrics>` en vez de extender tipos con `declare module "fastify"`
+  (la extensión cae en la otra versión).
+- Tipo de la instancia: `FastifyAdapter extends FastifyAdapter<any, any, any, any, any, infer I> ? I : never`.
+- Request id: `new FastifyAdapter({ genReqId })`, aceptando el `X-Request-Id` del cliente
+  solo si cumple `/^[A-Za-z0-9._-]{8,128}$/`; si no, generar uno.
+- Silenciar la línea de log por request cuando corre la suite (`process.env.VITEST`).
 
 ## Capas
 

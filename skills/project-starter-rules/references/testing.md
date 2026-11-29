@@ -15,8 +15,8 @@
 5. **Precarga de QA** con escenarios con nombre (`orden-recibida-parcial`,
    `rechazo`, `reversa`), repetible sin duplicar, usando las mismas factories. Se
    niega a correr en producción.
-6. **Presupuesto de consultas** como aserción en las pruebas de endpoints (ver
-   [data-performance.md](data-performance.md)).
+6. **Presupuesto de consultas** en las pruebas de endpoints: igual con 1 y con N
+   líneas, y bajo un techo absoluto (ver [data-performance.md](data-performance.md)).
 7. **Cada bug corregido deja una prueba** que fallaba antes del arreglo.
 8. **Pruebas de componentes comunes** (botón, toast, drawer, tabla, scroll) con
    Testing Library: estados, teclado y foco.

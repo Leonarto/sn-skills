@@ -4,12 +4,13 @@
     {
       "id": 1,
       "prompt": "Voy a empezar un SaaS en Next.js con PostgreSQL usando pg directo, varias empresas por instancia y despliegue en Railway. Arma las reglas del proyecto.",
-      "expected_output": "Bloque <!-- BEGIN:starter-rules v2 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
+      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.2 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
       "expectations": [
         "Pregunta solo lo no inferible (operaciones no duplicables, idioma) y no pregunta el stack",
         "La regla de conteo de consultas nombra AsyncLocalStorage + wrapper de pg y el header X-DB-Queries",
         "Incluye la jerarquía de capas con tokens y ofrece check-z-index.mjs",
-        "AGENTS.md completo queda en 150 líneas o menos",
+        "El bloque generado ocupa 100 líneas o menos y AGENTS.md completo queda en 200 líneas y bajo 32 KiB",
+        "La prueba de presupuesto de consultas compara 1 y N líneas y además fija un techo absoluto",
         "Revisa si existe CLAUDE.md y exige @AGENTS.md en ese caso"
       ]
     },
@@ -33,6 +34,18 @@
         "Omite z-layers y ui-system y lo deja anotado con motivo",
         "Usa assertNumQueries para el presupuesto de consultas",
         "Mantiene contrato de errores y listados adaptado a DRF"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Sincroniza las reglas de este proyecto. Tiene el bloque starter-rules v2 y su AGENTS.md mide 560 líneas (31 KB): las secciones 1–9 definen el dominio (glosario, alcance, método de entrevistas) y la 10 son reglas de ingeniería.",
+      "expected_output": "Lista de cambios de v2 a v2.1 tomada de Versiones y propuesta de diff. Separa el dominio que se lee en cada tarea del que se consulta por tarea.",
+      "expectations": [
+        "Lista los cambios de v2.1 según la sección Versiones de la skill",
+        "Advierte que el archivo está cerca del tope de 32 KiB de Codex y que supera las 200 líneas",
+        "Propone dejar en la raíz el propósito, el glosario y los principios, y mover a docs/ el mapa de alcance y el método de entrevistas con un enlace que dice cuándo leerlos",
+        "No propone mover el dominio a un @import como forma de ahorrar contexto",
+        "No sobrescribe contenido fuera de los marcadores sin proponerlo antes"
       ]
     }
   ]

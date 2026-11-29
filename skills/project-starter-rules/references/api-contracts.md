@@ -31,9 +31,21 @@ y listados a su manera.
    `409` conflicto de estado o de idempotencia, `422` datos por corregir, `500`
    inesperado con `requestId`.
 3. El detalle depende de los permisos efectivos. Los detalles técnicos van al log
-   interno, correlacionados por `requestId`; nunca stack traces en la respuesta.
-4. En la interfaz, cada error de campo se muestra junto a su control, los generales en
+   interno, correlacionados por `requestId`; nunca stack traces en la respuesta. Un `500`
+   responde siempre con un código propio genérico (`ERROR_INTERNO`), nunca con el código
+   del driver o de la BD (un SQLSTATE como `42703` filtra el esquema).
+   - Probar: forzar un error de BD en un endpoint y verificar que el `code` de la
+     respuesta es el genérico.
+4. **problem+json es equivalente.** Un proyecto que ya publica `application/problem+json`
+   (RFC 9457) no migra; mantiene la misma información: `code` (extensión) estable,
+   `title`/`detail` en el papel de `message`, `requestId` (extensión) y `errors` como
+   extensión indexada por ruta de campo con el mismo arreglo `[{ code, message }]`. Un
+   proyecto usa un solo formato en todos sus endpoints.
+5. En la interfaz, cada error de campo se muestra junto a su control, los generales en
    el formulario, y los valores ingresados se conservan si falla el guardado.
+6. **Headers expuestos.** Si el front está en otro origen, CORS incluye
+   `X-Request-Id`, `X-DB-Queries` y `Server-Timing` en `exposedHeaders` (y
+   `Timing-Allow-Origin` para `Server-Timing`); si no, el navegador no los ve.
 
 ## Listados
 
@@ -48,6 +60,13 @@ y listados a su manera.
    índice que la sostenga (por ejemplo `pg_trgm` + `unaccent`).
 5. Paginación en la BD con `pageSize` máximo (100). El número de consultas no depende
    de la página ni del tamaño.
+   - **Por cursor** en listados grandes que solo crecen (folios, documentos emitidos,
+     eventos), donde `total` y el offset son caros o inestables:
+     `?cursor=&limit=` → `{ items, nextCursor }`. El cursor codifica un orden de negocio
+     estable y único (fecha de emisión, id), nunca un UUID aleatorio. Mismo límite
+     máximo y mismas reglas de campos permitidos.
+   - Nunca filtrar ni ordenar leyendo payloads XML o JSON fila por fila: el campo que se
+     filtra pasa a una columna tipada con índice (o a un índice de expresión).
 6. En la interfaz: un solo hook y componentes de tabla (encabezados con `aria-sort`,
    búsqueda con debounce y cancelación, filtros, paginación). El estado vive en la URL.
    Las claves de caché incluyen tenant y parámetros.

@@ -1,6 +1,8 @@
 /*
  * Capas globales (de abajo hacia arriba). Única fuente de z-index del proyecto.
  * Dentro de un componente con `isolation: isolate` se permiten 1–3 locales.
+ * Un backdrop usa el token de su overlay y va antes en el DOM. Si no puede, se intercala
+ * aquí un token a mitad del salto: --z-nav-backdrop: 350.
  * Los overlays en top layer (<dialog>.showModal(), popover) se apilan por orden de
  * apertura; estos tokens ordenan lo demás y sirven de respaldo.
  */

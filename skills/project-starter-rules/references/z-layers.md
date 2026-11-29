@@ -34,6 +34,14 @@ Casos que la tabla no resuelve sola:
   navegador lo hacen; los números no.
 - **Tooltip sobre un toast**: correcto que quede encima.
 - **Popover dentro de un popover** (submenú): misma capa, orden por DOM.
+- **Backdrop de un overlay** (drawer, modal, menú mobile de la nav): usa el token de su
+  overlay y se monta justo antes de él, en el mismo contenedor; el orden del DOM lo deja
+  debajo. Así el backdrop de la nav mobile tapa lo flotante sin tapar la nav. En el top
+  layer se usa `::backdrop` y no lleva z-index.
+- **Capa intermedia que el DOM no resuelve** (backdrop y overlay en contenedores
+  distintos): se intercala un token en el archivo de tokens, nombrado por la capa a la
+  que sirve, a mitad del salto (`--z-nav-backdrop: 350`). Nunca `calc(var(--z-nav) - 1)`
+  ni un `--z-*` definido en un componente; el checker rechaza ambos.
 - **Bottom nav vs toaster en mobile**: el toaster se ubica arriba o sobre la bottom nav
   con `safe-area-inset-bottom`; no taparla.
 
@@ -41,10 +49,10 @@ Casos que la tabla no resuelve sola:
 
 1. **Tokens, no números.** Definir la escala una vez (CSS variables o tema de Tailwind)
    con saltos de 100 (`--z-nav: 400`) para poder intercalar sin renumerar. Prohibir
-   `z-index` literal fuera del archivo de tokens; los únicos números permitidos son 1–3
-   *dentro* de un componente aislado.
-   - Verificar: `grep -rnE "z-index:\s*[0-9]|z-\[[0-9]|zIndex:\s*[0-9]"` fuera del
-     archivo de tokens devuelve vacío.
+   `z-index` literal en todo el código, incluido el CSS global que contiene los tokens;
+   los únicos números permitidos son 1–3 *dentro* de un componente aislado.
+   Los tokens (`--z-*: <n>`) solo se definen en ese archivo.
+   - Verificar: `check-z-index.mjs` (ver Andamiaje) pasa sin errores.
 2. **Aislar componentes.** Todo componente que use z-index interno declara
    `isolation: isolate` en su raíz. Así sus capas locales no compiten con las globales.
 3. **Los overlays se montan en un portal** (al final del `body` o en un contenedor de
@@ -89,11 +97,14 @@ Casos que la tabla no resuelve sola:
 ## Andamiaje
 
 - Copiar [../assets/z-layers.css](../assets/z-layers.css) al CSS global (o traducirlo
-  al tema de Tailwind / tokens del kit de UI). Omitir las capas que el proyecto no usa
-  (por ejemplo `--z-drag` si el arrastre es el nativo) y dejarlo escrito.
+  al tema de Tailwind / tokens del kit de UI). Definir la escala completa aunque el proyecto
+  aún no tenga overlays: así el primer modal usa un token en vez de inventar un número.
+  Omitir solo una capa que el proyecto descarta de forma explícita (por ejemplo
+  `--z-drag` si el arrastre es el nativo) y dejarlo escrito.
 - Agregar [../assets/check-z-index.mjs](../assets/check-z-index.mjs) como script
-  (`check:styles`) que corre en `build` y en CI. Revisa CSS, `zIndex` en TSX/JSX y
-  clases `z-[n]` / `z-10` de Tailwind.
+  (`check:styles`) que corre en `build` y en CI. Revisa CSS, `zIndex` en TSX/JSX,
+  clases `z-[n]` / `z-10` de Tailwind y tokens `--z-*` definidos fuera del archivo de
+  tokens.
 
 ## Señales en auditoría
 

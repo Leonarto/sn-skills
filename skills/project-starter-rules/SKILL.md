@@ -18,7 +18,7 @@ verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un for
 error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
 no cuesta nada.
 
-Versión de la política: **v2**.
+Versión de la política: **v2.2** (cambios en [Versiones](#versiones)).
 
 ## Política común vs. del proyecto
 
@@ -32,14 +32,26 @@ Versión de la política: **v2**.
 ## Qué se escribe en el proyecto
 
 ```
-AGENTS.md                      ← raíz delgada: ≤ 150 líneas en total
-  <!-- BEGIN:starter-rules v2 -->
+AGENTS.md                      ← raíz: lo que todo agente necesita en cada tarea
+  <!-- BEGIN:starter-rules v2.2 -->
   reglas clave por área + comandos de verificación + enlaces a docs/rules/
   <!-- END:starter-rules -->
 docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
 <paquete>/AGENTS.md            ← solo en monorepos: reglas del paquete (UI en web/, datos en api/)
 ```
 
+- **Tamaño de la raíz.** El bloque generado ocupa ≤ 100 líneas. El archivo completo
+  apunta a ≤ 200 líneas, y la raíz más el `AGENTS.md` de cualquier paquete suman menos de
+  32 KiB: Codex concatena esa cadena y por defecto deja de cargar al llegar a ese tope;
+  Claude Code recomienda < 200 líneas por archivo porque la adherencia baja con el largo.
+  Verificar con `wc -lc AGENTS.md <paquete>/AGENTS.md`.
+- **Dominio del producto.** Si el `AGENTS.md` también define el producto, queda en la
+  raíz lo que cambia decisiones en cualquier tarea (propósito, glosario, principios). Lo
+  que se consulta por tarea (mapas de alcance, método de levantamiento, notas por
+  flujo) va a `docs/` con un enlace que dice *cuándo* leerlo: "Antes de modelar
+  recepciones, leer `docs/guias-y-recepcion.md`". Un enlace sin disparador se lee poco.
+  Un `@docs/x.md` en `CLAUDE.md` carga el archivo completo en cada sesión: no ahorra
+  contexto y otros agentes no lo expanden.
 - Solo se edita lo que está entre los marcadores. Si el proyecto ya tiene reglas
   equivalentes fuera del bloque, se proponen moverlas, no se duplican.
 - **Claude Code:** lee `AGENTS.md` solo cuando no hay `CLAUDE.md`. Si existe un
@@ -74,7 +86,8 @@ Copiar este checklist y marcarlo:
         no duplicables? idioma
 - [ ] 3. Elegir módulos (tabla) y anotar los descartados con motivo
 - [ ] 4. Escribir docs/rules/<módulo>.md con nombres, rutas y comandos reales
-- [ ] 5. Escribir el bloque en AGENTS.md (≤ 150 líneas el archivo) y revisar CLAUDE.md
+- [ ] 5. Escribir el bloque en AGENTS.md (bloque ≤ 100 líneas, archivo ≤ 200 y
+        < 32 KiB) y revisar CLAUDE.md
 - [ ] 6. Ofrecer el andamiaje de cada módulo; crear solo lo aprobado
 - [ ] 7. Correr los checkers creados y mostrar su salida
 ```
@@ -100,8 +113,9 @@ Copiar este checklist y marcarlo:
 
 ## Modo sincronización
 
-Leer la versión del marcador, listar las reglas nuevas o cambiadas desde esa versión,
-proponer el diff del bloque y de `docs/rules/`, y respetar las excepciones documentadas.
+Leer la versión del marcador, listar las reglas nuevas o cambiadas desde esa versión
+(ver [Versiones](#versiones)), proponer el diff del bloque y de `docs/rules/`, y
+respetar las excepciones documentadas.
 
 ## Cómo escribir cada regla
 
@@ -109,7 +123,8 @@ proponer el diff del bloque y de `docs/rules/`, y respetar las excepciones docum
   descartarla. Preferir un checker en CI a una frase.
 - Concreta y del proyecto: componentes, rutas, comandos, umbrales.
 - No repetir lo que el framework ya hace ni consejos genéricos ("código limpio").
-- En el idioma del proyecto; frases cortas.
+- En el idioma de la documentación técnica del proyecto (puede no ser el de la
+  interfaz: UI en español con código y docs en inglés → reglas en inglés). Frases cortas.
 - Lo incierto queda como decisión pendiente, no como regla inventada.
 
 ## Skills complementarias
@@ -120,3 +135,25 @@ el usuario decida instalarlas (revisar su contenido antes):
 - Auditoría fina de interfaz y accesibilidad: `web-design-guidelines` (Vercel).
 - Rendimiento de React / Next.js: `vercel-react-best-practices` (Vercel).
 - TDD y depuración sistemática: `superpowers` (obra).
+
+## Versiones
+
+- **v2.2** (desde la auditoría de tributa-pste)
+  - Errores: problem+json (RFC 9457) aceptado como equivalente; un `500` nunca devuelve
+    códigos del driver o de la BD.
+  - Listados: paginación por cursor para listados grandes que solo crecen; no filtrar
+    leyendo payloads fila por fila.
+  - CORS expone `X-Request-Id`, `X-DB-Queries` y `Server-Timing`.
+  - Adaptador NestJS + Fastify y Kysely en stack-adapters.
+  - Capas: definir la escala completa aunque aún no haya overlays.
+  - Idioma de las reglas: el de la documentación técnica.
+  - Checker: ignora salidas de build (`.next`, `.turbo`, `dist`, `coverage`…), importa
+    `process` y acepta varias carpetas raíz.
+- **v2.1**
+  - El tope de 150 líneas pasa a: bloque ≤ 100, raíz ≤ 200 y < 32 KiB con los
+    anidados. Agrega cómo separar el dominio del producto.
+  - El presupuesto de consultas pide dos aserciones: igual con 1 y con N, y un techo.
+  - El backdrop comparte la capa de su overlay. Los tokens intermedios solo se
+    definen en el archivo de tokens. El checker rechaza tokens definidos fuera de él y
+    ya no omite los `z-index` del archivo de tokens (puede ser el CSS global).
+- **v2**: versión base.
