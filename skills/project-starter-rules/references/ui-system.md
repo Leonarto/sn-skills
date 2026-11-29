@@ -22,7 +22,9 @@ complementar con la skill `web-design-guidelines`.
 2. **`Button` común** con variantes `primary` (una por vista o diálogo), `secondary`,
    `text` y `danger`, mismos tamaños, radio y estados de foco, deshabilitado y carga.
    Icono + texto; la misma acción usa siempre el mismo icono. Botón solo-icono con
-   `aria-label`. Las poco frecuentes en «Más acciones».
+   `aria-label`. Las poco frecuentes en «Más acciones». Sin librería de componentes,
+   una clase común única por variante (`.btn-primary`…) más un checker de estilos que
+   impide redefinirla es equivalente.
 3. **Carga con forma.** Cada componente tiene su variante desde un `Skeleton` base que
    reproduce el tamaño final (sin saltos de layout).
 4. **Formularios en drawer o página, con pie fijo** (cancelar y confirmar siempre
@@ -60,7 +62,9 @@ complementar con la skill `web-design-guidelines`.
 17. Actualizaciones optimistas solo con reversión y aviso si el servidor falla.
 18. Peticiones con una sola librería (TanStack Query, SWR o la del framework); tras
     una mutación, invalidar lo afectado. Claves de caché con tenant; limpiar al cambiar
-    de tenant o sesión.
+    de tenant o sesión. En un stack mínimo vale un cliente propio único si cumple lo
+    mismo: deduplica, cancela, invalida tras mutar y descarta el estado al cambiar de
+    tenant (por ejemplo remontando con `key={tenantId:userId}`).
 19. Animar solo `transform` y `opacity`, listar las propiedades (nunca `transition:
     all`), que el usuario pueda interrumpirlas y respetar `prefers-reduced-motion`.
 20. Imágenes con `width` y `height` (o `aspect-ratio`); las de abajo del pliegue,

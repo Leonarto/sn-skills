@@ -4,8 +4,9 @@ Elegir las secciones que apliquen al proyecto.
 
 ## Observabilidad
 
-1. `requestId` por request: en el header `X-Request-Id`, en cada log y en las
-   respuestas de error.
+1. Id de correlación (`traceId`) por request: en el header `X-Request-Id`, en cada log y
+   en las respuestas de error. Si hay OpenTelemetry, usar su trace id. No confundirlo
+   con la clave de idempotencia (ver api-contracts).
 2. Logs estructurados (JSON) con evento, recurso, método, estado, duración y
    `dbQueries`. Sin datos personales ni secretos.
 3. Errores inesperados registrados con stack internamente y respuesta genérica.
@@ -31,8 +32,11 @@ Elegir las secciones que apliquen al proyecto.
 
 ## Archivos
 
-1. En almacenamiento de objetos, con prefijo por tenant, acceso mediante URLs firmadas
-   de corta duración. Validar tipo y tamaño en el servidor.
+1. Validar tipo y tamaño en el servidor; tope por archivo y cuota por tenant.
+2. Al inicio pueden guardarse en la BD. Las reglas del proyecto fijan el umbral de
+   migración (por ejemplo, archivos > 5 MB o > 1 GB en total) a partir del cual pasan a
+   almacenamiento de objetos con prefijo por tenant y URLs firmadas de corta duración.
+   El acceso pasa por una interfaz única para que esa migración no toque los flujos.
 
 ## Tiempo y dinero
 

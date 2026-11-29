@@ -18,7 +18,7 @@ verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un for
 error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
 no cuesta nada.
 
-Versión de la política: **v2.2** (cambios en [Versiones](#versiones)).
+Versión de la política: **v2.3** (cambios en [Versiones](#versiones)).
 
 ## Política común vs. del proyecto
 
@@ -33,7 +33,7 @@ Versión de la política: **v2.2** (cambios en [Versiones](#versiones)).
 
 ```
 AGENTS.md                      ← raíz: lo que todo agente necesita en cada tarea
-  <!-- BEGIN:starter-rules v2.2 -->
+  <!-- BEGIN:starter-rules v2.3 -->
   reglas clave por área + comandos de verificación + enlaces a docs/rules/
   <!-- END:starter-rules -->
 docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
@@ -137,6 +137,23 @@ el usuario decida instalarlas (revisar su contenido antes):
 - TDD y depuración sistemática: `superpowers` (obra).
 
 ## Versiones
+
+- **v2.3** (desde la auditoría de clockin)
+  - Equivalencias aceptadas cuando cumplen lo mismo: listados por cursor de primera
+    clase (`total` opcional), clave de idempotencia en header o cuerpo con unicidad en
+    la BD, clase común + checker en vez de componente `Button`, cliente de peticiones
+    propio que deduplica, invalida y limpia por tenant, posicionamiento propio como
+    función pura probada, escala de capas con huecos (no necesariamente de 100).
+  - El id de correlación se llama `traceId` (header `X-Request-Id`) y nunca comparte
+    nombre con la clave de idempotencia.
+  - En una transacción, `Promise.all` no paraleliza: reducir consultas con joins o `ANY`.
+  - Logs por request en producción: siempre `5xx` y lentos; todos solo con el flag.
+  - RLS en etapas: rol sin privilegios + tenant por transacción, luego `FORCE RLS`;
+    riesgo residual documentado y modo explícito para rutas públicas y workers.
+  - Archivos en la BD hasta un umbral de migración fijado por el proyecto.
+  - Suites largas: tiempo documentado y pasos separados; antes de entregar, el `verify`
+    completo o el pendiente informado.
+  - Adaptador better-sqlite3. El checker detecta solo el archivo de tokens.
 
 - **v2.2** (desde la auditoría de tributa-pste)
   - Errores: problem+json (RFC 9457) aceptado como equivalente; un `500` nunca devuelve

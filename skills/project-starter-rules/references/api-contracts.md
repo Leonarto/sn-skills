@@ -12,7 +12,7 @@ y listados a su manera.
      "error": {
        "code": "VALIDACION_FALLIDA",
        "message": "Revisa los campos indicados.",
-       "requestId": "req_7f24",
+       "traceId": "req_7f24",
        "fields": {
          "lineas.0.cantidad": [
            { "code": "CANTIDAD_NO_POSITIVA", "message": "Ingresa una cantidad mayor que cero." }
@@ -29,16 +29,16 @@ y listados a su manera.
 2. Estados HTTP con significado fijo: `400` JSON ilegible, `401` sin sesión, `403` sin
    permiso para la acción, `404` no existe *o no es visible* (no revelar existencia),
    `409` conflicto de estado o de idempotencia, `422` datos por corregir, `500`
-   inesperado con `requestId`.
+   inesperado con `traceId`.
 3. El detalle depende de los permisos efectivos. Los detalles técnicos van al log
-   interno, correlacionados por `requestId`; nunca stack traces en la respuesta. Un `500`
+   interno, correlacionados por `traceId`; nunca stack traces en la respuesta. Un `500`
    responde siempre con un código propio genérico (`ERROR_INTERNO`), nunca con el código
    del driver o de la BD (un SQLSTATE como `42703` filtra el esquema).
    - Probar: forzar un error de BD en un endpoint y verificar que el `code` de la
      respuesta es el genérico.
 4. **problem+json es equivalente.** Un proyecto que ya publica `application/problem+json`
    (RFC 9457) no migra; mantiene la misma información: `code` (extensión) estable,
-   `title`/`detail` en el papel de `message`, `requestId` (extensión) y `errors` como
+   `title`/`detail` en el papel de `message`, `traceId` (extensión) y `errors` como
    extensión indexada por ruta de campo con el mismo arreglo `[{ code, message }]`. Un
    proyecto usa un solo formato en todos sus endpoints.
 5. En la interfaz, cada error de campo se muestra junto a su control, los generales en
@@ -60,11 +60,13 @@ y listados a su manera.
    índice que la sostenga (por ejemplo `pg_trgm` + `unaccent`).
 5. Paginación en la BD con `pageSize` máximo (100). El número de consultas no depende
    de la página ni del tamaño.
-   - **Por cursor** en listados grandes que solo crecen (folios, documentos emitidos,
-     eventos), donde `total` y el offset son caros o inestables:
-     `?cursor=&limit=` → `{ items, nextCursor }`. El cursor codifica un orden de negocio
-     estable y único (fecha de emisión, id), nunca un UUID aleatorio. Mismo límite
-     máximo y mismas reglas de campos permitidos.
+   - **Por cursor**, alternativa de primera clase: `?cursor=&limit=` →
+     `{ items, nextCursor }` (con `LIMIT n+1` para saber si hay más; `total` es opcional).
+     Preferido en listados grandes que solo crecen (folios, documentos emitidos, eventos)
+     y en APIs consumidas por agentes o CLI, porque es estable mientras llegan filas
+     nuevas. El cursor es opaco y codifica un orden de negocio estable y único (fecha,
+     id), nunca un UUID aleatorio. Mismo límite máximo y mismas reglas de campos
+     permitidos. Un proyecto elige un estilo por recurso y lo declara.
    - Nunca filtrar ni ordenar leyendo payloads XML o JSON fila por fila: el campo que se
      filtra pasa a una columna tipada con índice (o a un índice de expresión).
 6. En la interfaz: un solo hook y componentes de tabla (encabezados con `aria-sort`,
@@ -76,8 +78,13 @@ y listados a su manera.
 Para operaciones que no se pueden duplicar (movimientos, pagos, emisiones,
 importaciones):
 
-1. Exigir `Idempotency-Key`. Una clave por intento lógico, reutilizada en reintentos
-   del mismo envío; datos corregidos usan una clave nueva.
+1. Exigir una clave de idempotencia, en el header `Idempotency-Key` o en el cuerpo
+   (`idempotencyKey`) si así lo pide el contrato (CLI, MCP). Lo que importa es que la BD
+   garantice su unicidad. Una clave por intento lógico, reutilizada en reintentos del
+   mismo envío; datos corregidos usan una clave nueva.
+   - **Nombres distintos:** la clave de idempotencia y el id de correlación de logs
+     (`traceId`, header `X-Request-Id`) nunca comparten nombre. Un proyecto que ya usa
+     `requestId` para uno de los dos lo documenta y no lo usa para el otro.
 2. La clave se identifica por tenant + identidad + operación, con huella de la
    solicitud y referencia al resultado. Unicidad garantizada por la BD y confirmada en
    la misma transacción que el cambio de negocio.

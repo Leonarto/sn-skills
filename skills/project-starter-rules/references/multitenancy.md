@@ -11,8 +11,15 @@ segundo cliente, modelarlo desde el inicio aunque haya uno solo.
 2. **Todo dato de negocio lleva su tenant.** Consultas, relaciones y claves únicas de
    negocio lo incluyen (dos empresas pueden repetir un folio). Lo mismo para archivos,
    caché, exportaciones, jobs y la caché del cliente al cambiar de tenant.
-3. **Defensa en la BD:** políticas por fila (RLS en PostgreSQL) en tablas operativas,
-   rol de aplicación sin privilegios administrativos, pruebas con ese rol.
+3. **Defensa en la BD**, en etapas explícitas:
+   1. rol de runtime sin privilegios (`NOSUPERUSER NOBYPASSRLS`, no dueño de las
+      tablas) y tenant fijado por transacción (`set_config('app.tenant_id', $1, true)`);
+   2. RLS con `FORCE ROW LEVEL SECURITY`, primero en las tablas de mayor riesgo y luego
+      en todas las operativas.
+   Mientras falte la etapa 2, documentar el riesgo residual (un `WHERE tenant_id`
+   omitido expone datos) y cubrirlo con las pruebas de aislamiento. Las rutas públicas
+   y los workers declaran su modo: fijan el tenant de cada trabajo o usan un rol propio
+   con acceso explícito, nunca el bypass del rol de migraciones.
 4. **Permisos por acción** (`recurso.accion`: `stock.consultar`, `ajuste.aprobar`). Un
    rol agrupa permisos dentro de un tenant. El servidor verifica acción, recurso y
    alcance; por defecto se deniega. La UI usa los permisos solo para orientar.

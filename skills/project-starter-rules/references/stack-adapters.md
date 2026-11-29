@@ -11,6 +11,7 @@ está aquí, buscar el equivalente en la documentación actual (context7) y agre
 | Prisma | `$extends({ query: { $allOperations } })` o `$on('query')` con `log: [{ emit: 'event', level: 'query' }]` | helper propio |
 | Drizzle | `logger: { logQuery }` en `drizzle(...)` + `AsyncLocalStorage` | helper propio |
 | Kysely | opción `log: (e) => recordQuery(e.queryDurationMillis)` del constructor | helper propio |
+| better-sqlite3 | Síncrono: `Proxy` sobre `db.prepare` que envuelve `get`, `all`, `run` e `iterate` del statement (más `db.exec`), respetando `this` | helper propio |
 | NestJS + Fastify | hook `onRequest` con `als.run(metrics, done)`; ver nota abajo | helper propio |
 | Supabase (cliente) | Cada llamada es un request HTTP: contar requests por vista; preferir RPC/vistas para evitar cascadas | contar `fetch` en pruebas |
 | Django | `connection.execute_wrapper` en middleware | `assertNumQueries(n)` con el mismo `n` para 1 y N filas (cubre ambas aserciones); `django-debug-toolbar` en dev |

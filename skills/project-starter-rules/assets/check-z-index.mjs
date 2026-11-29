@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Falla si algún z-index no usa un token de capa (--z-*) o si un token se define fuera
 // del archivo de tokens. Sin dependencias.
-// Uso: node scripts/check-z-index.mjs [carpeta...=src] [archivo-de-tokens=src/styles/z-layers.css]
+// Uso: node scripts/check-z-index.mjs [carpeta...=src] [archivo-de-tokens]
 //   Las carpetas son raíces a revisar (varias en monorepos); el argumento que es archivo es el de tokens.
+//   Sin él, se detecta el único CSS que define tokens --*z-*.
 // Permitido: var(--z-*), var(--<prefijo>-z-*), var(--z-*, <n>), y 0–3 locales (componentes con isolation: isolate).
 import fs from "node:fs";
 import path from "node:path";
@@ -10,9 +11,10 @@ import process from "node:process";
 
 const args = process.argv.slice(2);
 const isFile = (arg) => fs.existsSync(arg) && fs.statSync(arg).isFile();
-const tokensFile = args.find(isFile) ?? "src/styles/z-layers.css";
 const roots = args.filter((arg) => !isFile(arg));
 if (!roots.length) roots.push("src");
+const cssFile = /\.(css|scss|sass|less)$/;
+const tokenDefinition = /--(?:[a-z0-9]+-)?z-[a-z-]+\s*:/;
 // Dependencias y salida de build: no son código del proyecto.
 const ignored = /(^|[\\/])(node_modules|\.next|\.turbo|\.svelte-kit|\.nuxt|dist|build|coverage)([\\/]|$)/;
 const local = /^(?:-?[0-3]|auto|inherit|initial|unset)$/;
@@ -31,6 +33,16 @@ const rules = [
 
 const errors = [];
 const files = roots.flatMap((root) => fs.readdirSync(root, { recursive: true }).map((name) => path.join(root, String(name))));
+// Sin archivo de tokens explícito, se usa el único CSS que define tokens --*z-*.
+let tokensFile = args.find(isFile);
+if (!tokensFile) {
+  const candidates = files.filter((file) => cssFile.test(file) && !ignored.test(file) && fs.statSync(file).isFile() && tokenDefinition.test(fs.readFileSync(file, "utf8")));
+  if (candidates.length > 1) {
+    process.stderr.write(`Varios archivos definen tokens de capa (${candidates.join(", ")}). Indica el de tokens: node check-z-index.mjs <carpeta...> <archivo-de-tokens>\n`);
+    process.exit(1);
+  }
+  tokensFile = candidates[0] ?? "src/styles/z-layers.css";
+}
 for (const file of files) {
   if (ignored.test(file) || !fs.statSync(file).isFile()) continue;
   // El archivo de tokens puede ser el CSS global: se revisan sus z-index, no sus definiciones.

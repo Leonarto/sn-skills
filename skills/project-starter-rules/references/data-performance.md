@@ -5,7 +5,9 @@
 1. **Contar las consultas por request.** Todas, incluidas las que genera el ORM. Cada
    request acumula conteo y duración de BD en un contexto propio (AsyncLocalStorage,
    `contextvars`, middleware). Se exponen:
-   - en un log estructurado por request (`dbQueries`, `dbMs`, `durationMs`, `requestId`);
+   - en un log estructurado por request (`dbQueries`, `dbMs`, `durationMs`, `traceId`).
+     En producción, si el volumen lo encarece: siempre los `5xx` y los lentos (umbral
+     definido, por ejemplo ≥ 1 s), y todos solo con el flag de trazas;
    - en headers solo cuando una variable lo activa (`TRACE_QUERY_COUNTS=true`):
      `X-DB-Queries: 7` y `Server-Timing: db;dur=12.3`. Activa en CI y pruebas.
 2. **Presupuesto en pruebas.** Al crear o modificar un endpoint, una prueba de
@@ -22,9 +24,11 @@
 3. **Eliminar redundancias** (relecturas de la misma fila, consultas por fila, lecturas
    que el `RETURNING` ya trajo) preservando transacciones y consistencia.
 4. **Sin cascadas (waterfalls)**, en cliente y servidor. Una vista no encadena
-   peticiones que pueden ir en paralelo o en un solo endpoint; en el servidor, las
-   operaciones independientes van en paralelo (`Promise.all`): iniciar temprano, esperar
-   tarde. Revisar la pestaña Network al entregar una vista nueva.
+   peticiones que pueden ir en paralelo o en un solo endpoint. En el servidor, dentro de
+   una transacción (una sola conexión) las consultas van en serie aunque se lancen con
+   `Promise.all`: ahí se reducen con joins, `= ANY($1)` o `RETURNING`. Paralelizar solo
+   trabajo sobre conexiones o servicios independientes (iniciar temprano, esperar tarde).
+   Revisar la pestaña Network al entregar una vista nueva.
 5. **Presupuesto de latencia:** las mutaciones habituales responden en < 500 ms en el
    caso de prueba con muchas líneas; si no, se mide dónde se va el tiempo antes de
    optimizar.

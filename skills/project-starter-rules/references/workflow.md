@@ -18,8 +18,12 @@ NADA SE DA POR TERMINADO SIN LA SALIDA DE LA VERIFICACIÓN EN ESTE MISMO TURNO
    | La UI funciona | revisada en desktop y a 390 px, sin overflow horizontal ni errores de consola | que compile |
    | Un subagente terminó | el diff real revisado | su reporte |
 
-2. **Suite completa siempre.** El alcance de la tarea limita lo que se cambia, no lo que
-   se verifica. Un fallo que no se causó se reporta por nombre, no se oculta.
+2. **Suite completa antes de entregar.** El alcance de la tarea limita lo que se cambia,
+   no lo que se verifica. Un fallo que no se causó se reporta por nombre, no se oculta.
+   Si la suite es larga, las reglas del proyecto documentan su tiempo esperado y pueden
+   separarla en pasos (rápida local; integración con la BD real activada por variable
+   de entorno). Mientras se itera se corre lo afectado; antes de decir "listo", el
+   `verify` documentado completo, o se informa qué paso quedó pendiente para CI.
 3. **Lo no verificado se dice.** Si un chequeo no se pudo correr, se informa como
    pendiente con el motivo.
 4. **Señales de alerta** que obligan a parar y verificar: "debería funcionar", "es un

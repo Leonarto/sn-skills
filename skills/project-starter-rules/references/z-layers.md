@@ -48,7 +48,8 @@ Casos que la tabla no resuelve sola:
 ## Reglas
 
 1. **Tokens, no números.** Definir la escala una vez (CSS variables o tema de Tailwind)
-   con saltos de 100 (`--z-nav: 400`) para poder intercalar sin renumerar. Prohibir
+   con huecos entre capas para poder intercalar sin renumerar (por defecto saltos de
+   100, `--z-nav: 400`; una escala existente con huecos, como 1, 2, 10, 20…, vale). Prohibir
    `z-index` literal en todo el código, incluido el CSS global que contiene los tokens;
    los únicos números permitidos son 1–3 *dentro* de un componente aislado.
    Los tokens (`--z-*: <n>`) solo se definen en ese archivo.
@@ -78,7 +79,9 @@ Casos que la tabla no resuelve sola:
    sin documentarlo.
 6. **Posicionar flotantes con colisión.** Popovers, menús y tooltips usan una librería
    de posicionamiento (Floating UI o la del kit de UI) con `flip` y `shift`, o CSS anchor
-   positioning con `position-try`. No calcular `top/left` a mano.
+   positioning con `position-try`. En apps sin dependencias de UI vale una función pura
+   propia (medir con `getBoundingClientRect`, voltear y ajustar al viewport) con pruebas
+   de los bordes. No calcular `top/left` a mano en cada componente.
 7. **Overflow y sticky.** `position: sticky` deja de funcionar si un ancestro entre el
    elemento y el contenedor de scroll tiene `overflow` distinto de `visible`. Elegir el
    contenedor de scroll a propósito (el área desplazable común) y no poner `overflow:

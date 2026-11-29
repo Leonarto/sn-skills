@@ -21,6 +21,10 @@
 8. **Pruebas de componentes comunes** (botón, toast, drawer, tabla, scroll) con
    Testing Library: estados, teclado y foco.
 
+9. **Tiempo de la suite documentado** (por ejemplo "verify ≈ 4 min; `test:pg` aparte
+   con `DATABASE_URL`"). Si crece más de lo aceptable, se paraleliza o se separa, nunca
+   se recorta en silencio.
+
 ## Andamiaje
 
 - Workflow de CI con servicio de BD, migraciones, `typecheck`, checkers, pruebas con
