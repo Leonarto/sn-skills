@@ -7,9 +7,9 @@ está aquí, buscar el equivalente en la documentación actual (context7) y agre
 
 | Stack | Cómo contar | Aserción en pruebas |
 | --- | --- | --- |
-| `pg` (node-postgres) | Envolver `client.query` / `pool.query`; acumular en `AsyncLocalStorage` | helper propio `withQueryCount` |
+| `pg` (node-postgres) | Medir en la entrada: envolver `pool.query` (callback o promesa) y el `query` del cliente de `pool.connect()` sin callback, restaurándolo en `release`. No envolver en `pool.on("connect")`. Ver trampas abajo | helper propio `withQueryCount` |
 | Prisma | `$extends({ query: { $allOperations } })` o `$on('query')` con `log: [{ emit: 'event', level: 'query' }]` | helper propio |
-| Drizzle | `logQuery(query, params)` no entrega duración: contar envolviendo `pool.query` / `client.query` del driver (pg) + `AsyncLocalStorage` | helper propio |
+| Drizzle | `logQuery(query, params)` no entrega duración: contar en el driver (fila `pg`). Sus consultas son promesas diferidas: esperarlas dentro del contexto | helper propio |
 | Kysely | opción `log: (e) => recordQuery(e.queryDurationMillis)` del constructor | helper propio |
 | better-sqlite3 | Síncrono: `Proxy` sobre `db.prepare` que envuelve `get`, `all`, `run` e `iterate` del statement (más `db.exec`), respetando `this` | helper propio |
 | NestJS + Fastify | hook `onRequest` con `als.run(metrics, done)`; ver nota abajo | helper propio |
@@ -33,12 +33,28 @@ export function recordQuery(ms: number) {
 
 // En el handler raíz:
 const metrics = { count: 0, databaseMs: 0 };
-const response = await requestMetrics.run(metrics, () => handle(request));
+// `async () => await`: una consulta diferida (Drizzle, Kysely) devuelta sin await
+// correría fuera del contexto y contaría 0.
+const response = await requestMetrics.run(metrics, async () => await handle(request));
 if (process.env.TRACE_QUERY_COUNTS === "true") {
   response.headers.set("X-DB-Queries", String(metrics.count));
   response.headers.set("Server-Timing", `db;dur=${metrics.databaseMs.toFixed(1)}`);
 }
 ```
+
+Trampas del contador con `AsyncLocalStorage`:
+
+1. **Promesas diferidas.** Las consultas de Drizzle (y los builders de Kysely) corren al
+   llamar `then`, no al crearlas. `storage.run(m, fn)` esperado desde afuera las ejecuta
+   fuera del contexto: usar siempre `storage.run(m, async () => await fn())`.
+2. **El contexto se pierde en la cola del pool.** pg-pool resuelve las esperas por
+   conexión fuera del contexto del request: lo que se envuelve en
+   `pool.on("connect")` no cuenta las consultas que abren conexión nueva. Capturar el
+   contexto al iniciar la consulta (en la entrada) y sumar la duración con esa
+   referencia, no con `getStore()` en el callback.
+3. **Callbacks, no solo promesas.** `pool.query` llama a `client.query` con callback;
+   medir solo promesas da duración 0. Envolver ambas formas y no medir dos veces la
+   forma con callback que `pool.query` usa por dentro.
 
 NestJS + Fastify. Nest trae su propia versión de `fastify`; si la app depende directo de
 otra, los tipos de `FastifyInstance` chocan. Patrón que funciona:

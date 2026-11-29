@@ -16,7 +16,8 @@
    `rechazo`, `reversa`), repetible sin duplicar, usando las mismas factories. Se
    niega a correr en producción.
 6. **Presupuesto de consultas** en las pruebas de endpoints: igual con 1 y con N
-   líneas, y bajo un techo absoluto (ver [data-performance.md](data-performance.md)).
+   líneas, y el valor exacto del caso de 1; el contador tiene sus propias pruebas (ver
+   [data-performance.md](data-performance.md)).
 7. **Cada bug corregido deja una prueba** que fallaba antes del arreglo.
 8. **Pruebas de componentes comunes** (botón, toast, drawer, tabla, scroll) con
    Testing Library: estados, teclado y foco.

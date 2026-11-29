@@ -18,7 +18,7 @@ verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un for
 error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
 no cuesta nada.
 
-Versión de la política: **v2.4** (cambios en [Versiones](#versiones)).
+Versión de la política: **v2.5** (cambios en [Versiones](#versiones)).
 
 ## Política común vs. del proyecto
 
@@ -33,7 +33,7 @@ Versión de la política: **v2.4** (cambios en [Versiones](#versiones)).
 
 ```
 AGENTS.md                      ← raíz: lo que todo agente necesita en cada tarea
-  <!-- BEGIN:starter-rules v2.4 -->
+  <!-- BEGIN:starter-rules v2.5 -->
   reglas clave por área + comandos de verificación + enlaces a docs/rules/
   <!-- END:starter-rules -->
 docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
@@ -143,6 +143,13 @@ el usuario decida instalarlas (revisar su contenido antes):
 - TDD y depuración sistemática: `superpowers` (obra).
 
 ## Versiones
+
+- **v2.5** (desde buses-starter, implementado y probado)
+  - Presupuesto de consultas: el caso de 1 con valor exacto (`0 === 0` ya no pasa) y
+    pruebas propias del contador (paralelo con conexiones nuevas, consulta sin await,
+    duración en cada forma del driver).
+  - Trampas de `AsyncLocalStorage`: promesas diferidas, cola del pool y callbacks; el
+    patrón Node espera dentro del contexto. Filas pg y Drizzle actualizadas.
 
 - **v2.4** (desde el modo inicio de buses-starter)
   - Multiempresa: elegir el modelo de aislamiento; variante "una instancia por cliente"
