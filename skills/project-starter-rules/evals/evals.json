@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Voy a empezar un SaaS en Next.js con PostgreSQL usando pg directo, varias empresas por instancia y despliegue en Railway. Arma las reglas del proyecto.",
-      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.3 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
+      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.4 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
       "expectations": [
         "Pregunta solo lo no inferible (operaciones no duplicables, idioma) y no pregunta el stack",
         "La regla de conteo de consultas nombra AsyncLocalStorage + wrapper de pg y el header X-DB-Queries",

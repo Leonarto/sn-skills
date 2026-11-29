@@ -18,7 +18,7 @@ verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un for
 error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
 no cuesta nada.
 
-Versión de la política: **v2.3** (cambios en [Versiones](#versiones)).
+Versión de la política: **v2.4** (cambios en [Versiones](#versiones)).
 
 ## Política común vs. del proyecto
 
@@ -33,7 +33,7 @@ Versión de la política: **v2.3** (cambios en [Versiones](#versiones)).
 
 ```
 AGENTS.md                      ← raíz: lo que todo agente necesita en cada tarea
-  <!-- BEGIN:starter-rules v2.3 -->
+  <!-- BEGIN:starter-rules v2.4 -->
   reglas clave por área + comandos de verificación + enlaces a docs/rules/
   <!-- END:starter-rules -->
 docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
@@ -65,7 +65,7 @@ docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo e
 | Flujo de trabajo y verificación | siempre | ALTO | [workflow.md](references/workflow.md) |
 | Datos y rendimiento | hay BD o API | CRÍTICO | [data-performance.md](references/data-performance.md) |
 | Contratos de API e idempotencia | hay API | CRÍTICO | [api-contracts.md](references/api-contracts.md) |
-| Multiempresa y permisos | más de un tenant o roles | CRÍTICO | [multitenancy.md](references/multitenancy.md) |
+| Multiempresa y permisos | más de un tenant, roles o una instancia por cliente | CRÍTICO | [multitenancy.md](references/multitenancy.md) |
 | Pruebas y datos de QA | siempre | ALTO | [testing.md](references/testing.md) |
 | Capas: z-index y overflow | hay UI | ALTO | [z-layers.md](references/z-layers.md) |
 | Sistema de interfaz | hay UI | MEDIO | [ui-system.md](references/ui-system.md) |
@@ -90,6 +90,12 @@ Copiar este checklist y marcarlo:
         < 32 KiB) y revisar CLAUDE.md
 - [ ] 6. Ofrecer el andamiaje de cada módulo; crear solo lo aprobado
 - [ ] 7. Correr los checkers creados y mostrar su salida
+
+Sin código todavía (solo docs o prototipos): las rutas y comandos se escriben como
+**previstos** (obligatorios desde que exista el esqueleto) y se agrega una tabla de
+**andamiaje diferido** con módulo, pieza y esfuerzo S/M/L. El paso 7 se cumple
+corriendo los checkers de `assets/` en modo auditoría sobre lo que exista (por ejemplo
+un prototipo HTML), sin instalarlos.
 ```
 
 ## Modo auditoría
@@ -137,6 +143,17 @@ el usuario decida instalarlas (revisar su contenido antes):
 - TDD y depuración sistemática: `superpowers` (obra).
 
 ## Versiones
+
+- **v2.4** (desde el modo inicio de buses-starter)
+  - Multiempresa: elegir el modelo de aislamiento; variante "una instancia por cliente"
+    (núcleo limpio con checker, `tenant/` + env validado, módulos por flag, migraciones
+    del cliente con prefijo).
+  - Idempotencia: webhooks entrantes y reservas temporales con `expires_at`.
+  - Operación: sección de datos personales; excepción de moneda única.
+  - Next.js App Router: wrappers `route()`, `action()`, `loader()`. Drizzle se cuenta en
+    el driver (su logger no da duración). Corregida la fila de Tailwind v4 (`z-(--token)`).
+  - Modo inicio sin código: comandos previstos y andamiaje diferido.
+  - Checker: revisa `<style>` y `style=""` en HTML/Vue/Svelte/Astro.
 
 - **v2.3** (desde la auditoría de clockin)
   - Equivalencias aceptadas cuando cumplen lo mismo: listados por cursor de primera

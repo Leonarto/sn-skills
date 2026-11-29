@@ -3,6 +3,10 @@
 Un contrato común desde el primer endpoint evita que cada pantalla interprete errores
 y listados a su manera.
 
+Contenido: errores (formato, estados, detalle, problem+json, headers CORS) · listados
+(contrato, campos permitidos, orden, búsqueda, paginación por página o cursor) ·
+idempotencia (clave, unicidad, reintentos, webhooks, reservas temporales) · andamiaje.
+
 ## Errores
 
 1. Toda respuesta de error usa el mismo JSON:
@@ -94,6 +98,17 @@ importaciones):
    no se importa dos veces aunque llegue con otra clave).
 5. Probar: reintento, concurrencia, clave reutilizada con otros datos, misma clave en
    otro tenant, reintento después de perder acceso. Definir el tiempo de retención.
+6. **Webhooks entrantes** (pasarelas de pago, proveedores): no confiar en el cuerpo
+   (verificar la firma y confirmar el estado contra la API del proveedor); deduplicar
+   por (proveedor, referencia del proveedor) con unicidad en la BD; tolerar repetidos y
+   fuera de orden (un estado final no retrocede); responder rápido y procesar vía
+   outbox. Probar duplicado y fuera de orden.
+7. **Reservas temporales** (asientos, cupos, stock en checkout): una fila con
+   `expires_at`; la disponibilidad se calcula con `expires_at > now()` para no depender
+   de que corra un job (el job solo limpia). La exclusividad la garantiza la BD (índice
+   único parcial o restricción de exclusión), nunca un `SELECT` previo. Probar dos
+   compras simultáneas del último cupo y un pago confirmado después de vencida la
+   reserva (se define si se honra o se reembolsa).
 
 ## Andamiaje
 

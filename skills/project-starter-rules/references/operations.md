@@ -43,8 +43,24 @@ Elegir las secciones que apliquen al proyecto.
 1. Instantes en UTC (`timestamptz`); se muestran en la zona del tenant o usuario. Las
    fechas de negocio sin hora (vencimientos, fecha de guía) se guardan como `date`.
 2. Moneda explícita junto a cada monto; valores de conversión (por ejemplo UF) guardados
-   con la fecha usada.
+   con la fecha usada. Excepción: un producto de una sola moneda sin decimales (CLP en
+   enteros) puede omitir la columna mientras sea la única; agregar otra es una
+   migración planificada y queda escrito.
 3. Formatos de número, fecha y moneda con `Intl` según el locale del proyecto.
+
+## Datos personales
+
+Aplica la ley del país del producto (en Chile, Ley 19.628 y su reforma Ley 21.719; en
+la UE, GDPR). Las decisiones legales se toman con quien corresponde, no se inventan.
+
+1. Inventario de datos personales: qué se guarda, dónde, para qué y quién lo ve.
+2. Consentimiento de marketing separado del de uso del servicio, registrado con fecha y
+   versión del texto, y revocable.
+3. Retención y anonimización como decisión explícita por tipo de dato, pendiente hasta
+   que se decida.
+4. Exportaciones con datos personales solo bajo demanda, con permiso propio y enlace de
+   corta duración; quedan registradas.
+5. Sin datos personales en logs, errores ni herramientas de terceros sin necesidad.
 
 ## Seguridad base
 

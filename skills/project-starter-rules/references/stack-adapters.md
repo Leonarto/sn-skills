@@ -9,7 +9,7 @@ está aquí, buscar el equivalente en la documentación actual (context7) y agre
 | --- | --- | --- |
 | `pg` (node-postgres) | Envolver `client.query` / `pool.query`; acumular en `AsyncLocalStorage` | helper propio `withQueryCount` |
 | Prisma | `$extends({ query: { $allOperations } })` o `$on('query')` con `log: [{ emit: 'event', level: 'query' }]` | helper propio |
-| Drizzle | `logger: { logQuery }` en `drizzle(...)` + `AsyncLocalStorage` | helper propio |
+| Drizzle | `logQuery(query, params)` no entrega duración: contar envolviendo `pool.query` / `client.query` del driver (pg) + `AsyncLocalStorage` | helper propio |
 | Kysely | opción `log: (e) => recordQuery(e.queryDurationMillis)` del constructor | helper propio |
 | better-sqlite3 | Síncrono: `Proxy` sobre `db.prepare` que envuelve `get`, `all`, `run` e `iterate` del statement (más `db.exec`), respetando `this` | helper propio |
 | NestJS + Fastify | hook `onRequest` con `als.run(metrics, done)`; ver nota abajo | helper propio |
@@ -51,12 +51,23 @@ otra, los tipos de `FastifyInstance` chocan. Patrón que funciona:
   solo si cumple `/^[A-Za-z0-9._-]{8,128}$/`; si no, generar uno.
 - Silenciar la línea de log por request cuando corre la suite (`process.env.VITEST`).
 
+Next.js App Router. No hay un handler raíz donde abrir el contexto para RSC. Envolver
+cada punto de entrada de servidor con helpers que abren el `AsyncLocalStorage` y
+registran conteo y duración:
+
+- `route(handler)` para route handlers (agrega `X-DB-Queries` y `Server-Timing`);
+- `action(fn)` para server actions: devuelven `{ ok: true, data }` o
+  `{ ok: false, error }` con el mismo contrato de errores que la API;
+- `loader(fn)` para la carga de datos de una página de servidor (solo log).
+
+Contar en el driver (`pool.query` / `client.query` de pg), no en el ORM.
+
 ## Capas
 
 | Stack | Tokens | Overlays |
 | --- | --- | --- |
 | CSS / CSS modules | `assets/z-layers.css` en `:root` | `<dialog>` + Popover API, o portal propio |
-| Tailwind v4 | `@theme { --z-index-modal: 700; ... }` → `z-modal` | ídem; prohibir `z-[n]` con el checker |
+| Tailwind v4 | sin namespace de z-index en `@theme`: tokens como variables en `:root` (`--z-modal: 700`) y clases `z-(--z-modal)` → `z-index: var(--z-modal)` | ídem; el checker acepta `z-(--…)` y rechaza `z-50` / `z-[n]` |
 | Tailwind v3 | `theme.extend.zIndex` con los nombres de capa | ídem |
 | Radix / shadcn | mapear `z-50` de sus primitivas a los tokens | `Portal` en todo overlay |
 | MUI | `createTheme({ zIndex: { appBar, drawer, modal, snackbar, tooltip } })` con la misma escala | sus portales por defecto |

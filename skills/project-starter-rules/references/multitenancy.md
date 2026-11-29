@@ -3,6 +3,14 @@
 Agregar tenant después es de las migraciones más caras. Si existe la posibilidad de un
 segundo cliente, modelarlo desde el inicio aunque haya uno solo.
 
+Primero decidir el modelo de aislamiento y escribirlo:
+
+- **Tenant en la BD** (SaaS, o SaaS + instancias dedicadas con el mismo código): reglas
+  1–7.
+- **Una instancia por cliente** (fork o despliegue propio, sin `tenant_id`): se
+  descartan `tenant_id`, RLS y pruebas entre tenants, con motivo, y aplican las reglas
+  de la variante por instancia más las 4 y 5.
+
 ## Reglas
 
 1. **Tenant resuelto en el servidor** en cada operación: membresía vigente de la
@@ -29,6 +37,19 @@ segundo cliente, modelarlo desde el inicio aunque haya uno solo.
    validaciones. Script probado para copiar un tenant a otra instancia.
 7. **Pruebas de aislamiento** con dos tenants y folios repetidos: lectura, escritura,
    archivos y jobs.
+
+## Variante: una instancia por cliente
+
+1. **Núcleo limpio.** Un checker falla si aparece el nombre o dato de un cliente
+   (lista en un archivo) fuera de `tenant/` y de la documentación de ese cliente.
+2. **Todo lo del cliente en `tenant/` + variables de entorno**, validado al arrancar
+   (zod o equivalente) con las combinaciones inválidas explícitas.
+3. **Módulos opcionales por flag.** Un módulo apagado responde `404` y no aparece en la
+   UI.
+4. **Migraciones del cliente** con prefijo propio; nunca alteran tablas del núcleo.
+   Lo que sirva a otros clientes vuelve al núcleo como migración común.
+5. Permisos por acción (regla 4) y soporte de plataforma con identidad propia y
+   registro (regla 5) siguen aplicando.
 
 ## Andamiaje
 

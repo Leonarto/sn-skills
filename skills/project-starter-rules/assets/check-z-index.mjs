@@ -23,12 +23,14 @@ const token = /^var\(--(?:[a-z0-9]+-)?z-[a-z-]+(?:,\s*-?\d+)?\)$/;
 const rules = [
   // CSS / SCSS: z-index: <valor>;
   { ext: /\.(css|scss|sass|less)$/, re: /z-index\s*:\s*([^;}]+)/g },
+  // HTML/Vue/Svelte/Astro: <style> y style="z-index: 5" (el valor termina en ; } comillas o <)
+  { ext: /\.(html|vue|svelte|astro)$/, re: /z-index\s*:\s*([^;}"'<\n]+)/g },
   // JS/TS: zIndex: 50 | zIndex: "50"
-  { ext: /\.(jsx?|tsx?|vue|svelte)$/, re: /zIndex\s*:\s*([^,}\n]+)/g },
-  // Tailwind: z-50, z-[999], -z-10 (z-0 y z-auto se permiten)
-  { ext: /\.(jsx?|tsx?|vue|svelte|html)$/, re: /(?<![\w-])-?z-(\[[^\]]+\]|\d+)(?![\w-])/g, tailwind: true },
+  { ext: /\.(jsx?|tsx?|vue|svelte|astro)$/, re: /zIndex\s*:\s*([^,}\n]+)/g },
+  // Tailwind: z-50, z-[999], -z-10 (se permiten z-0, z-auto y z-(--token), que v4 traduce a var(--token))
+  { ext: /\.(jsx?|tsx?|vue|svelte|astro|html)$/, re: /(?<![\w-])-?z-(\[[^\]]+\]|\d+)(?![\w-])/g, tailwind: true },
   // Token definido fuera del archivo de tokens: --z-hack: 9999 | "--z-hack": 9999
-  { ext: /\.(css|scss|sass|less|jsx?|tsx?|vue|svelte|html)$/, re: /(--(?:[a-z0-9]+-)?z-[a-z-]+)["']?\s*:/g, definition: true },
+  { ext: /\.(css|scss|sass|less|jsx?|tsx?|vue|svelte|astro|html)$/, re: /(--(?:[a-z0-9]+-)?z-[a-z-]+)["']?\s*:/g, definition: true },
 ];
 
 const errors = [];
