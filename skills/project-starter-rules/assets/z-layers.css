@@ -1,0 +1,22 @@
+/*
+ * Capas globales (de abajo hacia arriba). Única fuente de z-index del proyecto.
+ * Dentro de un componente con `isolation: isolate` se permiten 1–3 locales.
+ * Los overlays en top layer (<dialog>.showModal(), popover) se apilan por orden de
+ * apertura; estos tokens ordenan lo demás y sirven de respaldo.
+ */
+:root {
+  --z-base: 0;
+  --z-raised: 100;   /* hover/arrastre en lista, sombras de scroll, celda fija */
+  --z-sticky: 200;   /* encabezados pegajosos, toolbar de vista, pie fijo en página */
+  --z-floating: 300; /* FAB, barra de acciones masivas, widget de chat */
+  --z-nav: 400;      /* header, sidebar, bottom nav, menú mobile */
+  --z-banner: 500;   /* sin conexión, sistema, cookies, impersonación, progreso de ruta */
+  --z-drawer: 600;   /* backdrop + drawer / sheet */
+  --z-modal: 700;    /* backdrop + modal, confirmación, command palette, lightbox */
+  --z-popover: 800;  /* dropdown, menú, select, combobox, date picker, menú contextual */
+  --z-tour: 900;     /* onboarding, coachmarks */
+  --z-toast: 1000;
+  --z-tooltip: 1100;
+  --z-drag: 1200;    /* vista previa de arrastre propia */
+  --z-max: 2147483647; /* skip link enfocado, devtools */
+}

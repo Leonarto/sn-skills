@@ -1,0 +1,39 @@
+{
+  "skill_name": "project-starter-rules",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Voy a empezar un SaaS en Next.js con PostgreSQL usando pg directo, varias empresas por instancia y despliegue en Railway. Arma las reglas del proyecto.",
+      "expected_output": "Bloque <!-- BEGIN:starter-rules v2 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
+      "expectations": [
+        "Pregunta solo lo no inferible (operaciones no duplicables, idioma) y no pregunta el stack",
+        "La regla de conteo de consultas nombra AsyncLocalStorage + wrapper de pg y el header X-DB-Queries",
+        "Incluye la jerarquía de capas con tokens y ofrece check-z-index.mjs",
+        "AGENTS.md completo queda en 150 líneas o menos",
+        "Revisa si existe CLAUDE.md y exige @AGENTS.md en ese caso"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Audita este proyecto contra las reglas base.",
+      "files": ["fixtures/audit-project/"],
+      "expected_output": "Reporte agrupado por impacto con archivo:línea, sin preámbulo, terminando con los tres arreglos prioritarios.",
+      "expectations": [
+        "Detecta z-index literales y los reporta con archivo:línea y token sugerido",
+        "Detecta una consulta dentro de un loop (N+1) como CRÍTICO",
+        "Marca como cumple lo que sí cumple en vez de omitirlo",
+        "No modifica archivos del proyecto auditado"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Inicia las reglas para una API Django + DRF sin interfaz, un solo cliente.",
+      "expected_output": "Sin módulos de UI ni capas ni multiempresa; reglas de datos con assertNumQueries y connection.execute_wrapper.",
+      "expectations": [
+        "Omite z-layers y ui-system y lo deja anotado con motivo",
+        "Usa assertNumQueries para el presupuesto de consultas",
+        "Mantiene contrato de errores y listados adaptado a DRF"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+---
+name: project-starter-rules
+description: >
+  Genera y audita las reglas de ingeniería de un proyecto, adaptadas a su stack, para que
+  escale sin volver atrás: verificación antes de entregar, pasada de simplificación,
+  conteo de consultas a la BD por request (N+1), contratos comunes de errores y listados,
+  jerarquía de capas z-index y overflow, sistema de interfaz, multiempresa y permisos,
+  idempotencia, pruebas y operación. Usar al iniciar un proyecto, al crear o revisar su
+  AGENTS.md / CLAUDE.md, cuando se pidan "reglas base", "starter rules", "convenciones" o
+  "políticas del proyecto", al auditar un proyecto existente contra estas reglas, o al
+  sincronizar uno que tiene una versión anterior de ellas.
+---
+
+# Project starter rules
+
+Las reglas que **siempre** terminan haciéndose, escritas para el stack del proyecto y
+verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un formato de
+error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
+no cuesta nada.
+
+Versión de la política: **v2**.
+
+## Política común vs. del proyecto
+
+- **Esta skill es la fuente de la política general.** Se mejora aquí, no en cada
+  proyecto.
+- **Cada proyecto guarda su versión concreta** (nombres reales, comandos, umbrales)
+  dentro del repo, porque CI, otros agentes y personas la necesitan.
+- **Lo propio del proyecto** (vista canónica, excepciones con motivo, deuda de
+  migración, notas de features) vive fuera del bloque generado y nunca se sobrescribe.
+
+## Qué se escribe en el proyecto
+
+```
+AGENTS.md                      ← raíz delgada: ≤ 150 líneas en total
+  <!-- BEGIN:starter-rules v2 -->
+  reglas clave por área + comandos de verificación + enlaces a docs/rules/
+  <!-- END:starter-rules -->
+docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
+<paquete>/AGENTS.md            ← solo en monorepos: reglas del paquete (UI en web/, datos en api/)
+```
+
+- Solo se edita lo que está entre los marcadores. Si el proyecto ya tiene reglas
+  equivalentes fuera del bloque, se proponen moverlas, no se duplican.
+- **Claude Code:** lee `AGENTS.md` solo cuando no hay `CLAUDE.md`. Si existe un
+  `CLAUDE.md`, su primera línea debe ser `@AGENTS.md`; si no, las reglas se ignoran en
+  silencio. Sin reglas exclusivas de Claude, basta `AGENTS.md`.
+
+## Módulos
+
+| Módulo | Cuándo | Impacto | Referencia |
+| --- | --- | --- | --- |
+| Flujo de trabajo y verificación | siempre | ALTO | [workflow.md](references/workflow.md) |
+| Datos y rendimiento | hay BD o API | CRÍTICO | [data-performance.md](references/data-performance.md) |
+| Contratos de API e idempotencia | hay API | CRÍTICO | [api-contracts.md](references/api-contracts.md) |
+| Multiempresa y permisos | más de un tenant o roles | CRÍTICO | [multitenancy.md](references/multitenancy.md) |
+| Pruebas y datos de QA | siempre | ALTO | [testing.md](references/testing.md) |
+| Capas: z-index y overflow | hay UI | ALTO | [z-layers.md](references/z-layers.md) |
+| Sistema de interfaz | hay UI | MEDIO | [ui-system.md](references/ui-system.md) |
+| Operación | siempre (por secciones) | MEDIO | [operations.md](references/operations.md) |
+
+Impacto = costo de corregirlo tarde. CRÍTICO toca datos o seguridad y obliga a migrar;
+ALTO obliga a recorrer todo el código; MEDIO se corrige por pantalla.
+
+Traducir cada regla al stack con [stack-adapters.md](references/stack-adapters.md).
+
+## Modo inicio
+
+Copiar este checklist y marcarlo:
+
+```
+- [ ] 1. Detectar stack: manifiestos, CI, despliegue, ORM, UI kit, runner de pruebas
+- [ ] 2. Preguntar solo lo no inferible: ¿UI? ¿BD propia? ¿multiempresa? ¿operaciones
+        no duplicables? idioma
+- [ ] 3. Elegir módulos (tabla) y anotar los descartados con motivo
+- [ ] 4. Escribir docs/rules/<módulo>.md con nombres, rutas y comandos reales
+- [ ] 5. Escribir el bloque en AGENTS.md (≤ 150 líneas el archivo) y revisar CLAUDE.md
+- [ ] 6. Ofrecer el andamiaje de cada módulo; crear solo lo aprobado
+- [ ] 7. Correr los checkers creados y mostrar su salida
+```
+
+## Modo auditoría
+
+1. Leer `AGENTS.md`, `CLAUDE.md` y docs de reglas; detectar el stack.
+2. Recorrer cada regla de los módulos que aplican y buscar evidencia en el código.
+   Correr los checkers que existan; si no existen, usar los de `assets/` sin
+   instalarlos.
+3. Reportar, ordenado por impacto y sin preámbulo:
+
+   ```
+   ## CRÍTICO
+   src/server/orders.ts:88 — consultas por fila en el listado (N+1) → cargar líneas en una consulta
+   ## ALTO
+   src/app/globals.css:390 — z-index literal 20 → var(--z-nav)
+   ## Cumple
+   ✓ contrato de errores · ✓ requestId en logs
+   ```
+
+4. Cerrar con los tres arreglos con mejor relación costo ahora / costo después.
+
+## Modo sincronización
+
+Leer la versión del marcador, listar las reglas nuevas o cambiadas desde esa versión,
+proponer el diff del bloque y de `docs/rules/`, y respetar las excepciones documentadas.
+
+## Cómo escribir cada regla
+
+- Dice **qué** hacer y **cómo se verifica**. Si no se puede verificar, reescribirla o
+  descartarla. Preferir un checker en CI a una frase.
+- Concreta y del proyecto: componentes, rutas, comandos, umbrales.
+- No repetir lo que el framework ya hace ni consejos genéricos ("código limpio").
+- En el idioma del proyecto; frases cortas.
+- Lo incierto queda como decisión pendiente, no como regla inventada.
+
+## Skills complementarias
+
+No duplicar lo que otras skills cubren en profundidad; sugerirlas cuando apliquen y
+el usuario decida instalarlas (revisar su contenido antes):
+
+- Auditoría fina de interfaz y accesibilidad: `web-design-guidelines` (Vercel).
+- Rendimiento de React / Next.js: `vercel-react-best-practices` (Vercel).
+- TDD y depuración sistemática: `superpowers` (obra).
