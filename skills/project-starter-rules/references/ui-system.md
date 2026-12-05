@@ -18,7 +18,9 @@ complementar con la skill `web-design-guidelines`.
 1. **Fuente única de estilo.** Tokens (color, tipografía, espaciado, radios, sombras,
    foco, capas) y primitivas en un solo archivo o tema. El CSS de una feature es solo
    layout: no redefine controles, colores ni tipografía. Una vista canónica sirve de
-   referencia; las nuevas se comparan con ella.
+   referencia; las nuevas se comparan con ella. La capa de estilos (CSS global,
+   módulos o utilidades como Tailwind) es elección del proyecto; lo verificable es
+   la fuente única y la feature sin redefiniciones.
 2. **`Button` común** con variantes `primary` (una por vista o diálogo), `secondary`,
    `text` y `danger`, mismos tamaños, radio y estados de foco, deshabilitado y carga.
    Icono + texto; la misma acción usa siempre el mismo icono. Botón solo-icono con

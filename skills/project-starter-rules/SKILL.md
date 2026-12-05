@@ -18,7 +18,7 @@ verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un for
 error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
 no cuesta nada.
 
-Versión de la política: **v2.5** (cambios en [Versiones](#versiones)).
+Versión de la política: **v2.6** (cambios en [Versiones](#versiones)).
 
 ## Política común vs. del proyecto
 
@@ -33,7 +33,7 @@ Versión de la política: **v2.5** (cambios en [Versiones](#versiones)).
 
 ```
 AGENTS.md                      ← raíz: lo que todo agente necesita en cada tarea
-  <!-- BEGIN:starter-rules v2.5 -->
+  <!-- BEGIN:starter-rules v2.6 -->
   reglas clave por área + comandos de verificación + enlaces a docs/rules/
   <!-- END:starter-rules -->
 docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
@@ -143,6 +143,11 @@ el usuario decida instalarlas (revisar su contenido antes):
 - TDD y depuración sistemática: `superpowers` (obra).
 
 ## Versiones
+
+- **v2.6**
+  - Sistema de interfaz: la capa de estilos (CSS global, módulos o utilidades como
+    Tailwind) es elección del proyecto; lo verificable sigue siendo la fuente única
+    de tokens y que el CSS de feature no redefina controles, colores ni tipografía.
 
 - **v2.5** (desde buses-starter, implementado y probado)
   - Presupuesto de consultas: el caso de 1 con valor exacto (`0 === 0` ya no pasa) y
