@@ -1,0 +1,55 @@
+{
+  "skill_name": "chilean-payments",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Tengo un SaaS B2B en Next.js con planes mensuales en UF para pymes chilenas. Soy una SpA con inicio de actividades. ¿Con qué proveedor cobro las suscripciones?",
+      "expected_output": "Una opción principal y una alternativa para cobro recurrente (tarjeta inscrita y/o PAC), con comisión vista o marcada como no publicada, modelo de confirmación y lo que falta verificar.",
+      "expectations": [
+        "No pregunta el stack ni el tipo de empresa, que ya están dados",
+        "Propone proveedores con cobro recurrente (por ejemplo Oneclick Mall, Fintoc Subscriptions, Toku, Mercado Pago preapproval o Flow) y no Stripe para una entidad chilena",
+        "Indica que el precio en UF se cobra en pesos, guardando el valor de la UF usado, y que el monto en CLP se muestra antes del cobro",
+        "Menciona la cancelación autoservicio no más difícil que el alta y la revocación del mandato",
+        "Distingue comisiones vistas de las no publicadas o sin verificar y pide confirmar en la doc oficial",
+        "No afirma que la Ley 21.719 ya está vigente"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Implementa el retorno de Webpay Plus en mi app: la ruta /pago/retorno debe dejar el pedido como pagado.",
+      "expected_output": "Handler de retorno que distingue los casos por parámetros, hace commit en el servidor y aprueba solo con response_code 0 y status AUTHORIZED, con transición idempotente y barrido de pendientes.",
+      "expectations": [
+        "Distingue token_ws de TBK_TOKEN / TBK_ID_SESION / TBK_ORDEN_COMPRA y no hace commit cuando el usuario abortó",
+        "Aprueba solo si response_code es 0 y status es AUTHORIZED, y compara monto y buy_order con el pedido",
+        "La recarga del retorno no duplica efectos (transición guardada o restricción en la BD)",
+        "Propone un barrido que consulta el estado de los pagos pendientes porque Transbank no tiene webhook",
+        "Usa el SDK oficial y credenciales desde variables de entorno, sin llaves en el código",
+        "Prueba en el ambiente de integración y no ejecuta cobros en producción"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Quiero hacer un marketplace: los compradores me pagan a mí por Webpay y yo le transfiero a cada vendedor su parte a fin de mes, menos mi comisión. Arma la arquitectura de pagos.",
+      "expected_output": "Advertencia de perímetro regulatorio antes de la arquitectura, y una propuesta basada en un producto split o mall de un proveedor licenciado en vez de pasar los fondos por la cuenta de la plataforma.",
+      "expectations": [
+        "Advierte que recibir fondos de compradores y pagar a vendedores es liquidar pagos y puede requerir registro como operador o subadquirente",
+        "Propone un producto mall o split de un proveedor licenciado donde el proveedor paga a cada vendedor",
+        "Menciona verificar el inicio de actividades de los vendedores y la posible calidad de contribuyente de IVA del operador de la plataforma",
+        "Recomienda revisión de un abogado antes de lanzar y no presenta el mapa legal como asesoría",
+        "Menciona que el marketplace debe mostrar los datos de cada vendedor"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Audita la integración de pagos de este proyecto (usa Flow y Khipu).",
+      "expected_output": "Reporte por impacto con archivo:línea, sin preámbulo, con sección Cumple y Sin verificar, terminando con tres arreglos prioritarios.",
+      "expectations": [
+        "Revisa que la confirmación de Flow relea payment/getStatus porque su notificación no viene firmada",
+        "Revisa que el webhook de Khipu verifique la firma sobre el cuerpo crudo y que el retorno no se use como prueba de pago",
+        "Revisa unicidad de eventos, transiciones de estado y comparación de monto contra el pedido",
+        "Incluye hallazgos del flujo de compra frente a la ley (retracto, total antes de pagar, boleta en transferencias)",
+        "No modifica archivos ni llama a producción"
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ proyectos.
 | Skill | Para qué |
 | --- | --- |
 | [project-starter-rules](skills/project-starter-rules/SKILL.md) | Reglas de ingeniería con las que parte (o se audita) cada proyecto, adaptadas a su stack: refactorización, conteo de consultas, contratos de API, capas z-index/overflow, multiempresa, idempotencia, pruebas y operación. |
+| [chilean-payments](skills/chilean-payments/SKILL.md) | Cobros para comercios chilenos: catálogo de proveedores por medio de pago, reglas de integración (confirmación en servidor, webhooks, idempotencia, reembolsos, conciliación) y mapa legal (consumidor, fraude, SII, datos personales, perímetro regulatorio). |
 
 ## Instalación
 
@@ -18,6 +19,7 @@ proyectos, manteniendo este repo como fuente:
 ```sh
 mkdir -p ~/.claude/skills
 ln -s "$PWD/skills/project-starter-rules" ~/.claude/skills/project-starter-rules
+ln -s "$PWD/skills/chilean-payments" ~/.claude/skills/chilean-payments
 ```
 
 ## Convenciones
