@@ -20,7 +20,7 @@ proveedor** (define comisión, medios y si hay webhook), **quién es la fuente d
 del pago** (nunca el navegador) y **qué exige la ley** antes y después de cobrar. Esta
 skill fija las tres desde el primer commit.
 
-Versión: **v1.0** · Datos de proveedores y normas vistos el **2026-12-05**.
+Versión: **v1.2** · Datos de proveedores y normas vistos el **2026-12-05**.
 
 ## Antes de usar cualquier dato de esta skill
 
@@ -97,6 +97,9 @@ monto alterado, reembolso parcial) en el ambiente de integración y mostrar la s
    reembolso y conciliación.
 2. Recorrer las reglas de integration.md y el checklist de legal.md buscando evidencia
    en el código y en el flujo de compra. No modificar archivos ni llamar a producción.
+   Lo que no está en el repo (checkout, términos, conciliación en otro servicio) va
+   en "Sin verificar", no como hallazgo. La relectura por API se exige también en
+   webhooks firmados. Un secreto en el código es CRÍTICO y se pide rotarlo.
 3. Reportar por impacto, sin preámbulo:
 
    ```
@@ -115,6 +118,9 @@ monto alterado, reembolso parcial) en el ambiente de integración y mostrar la s
 
 ## Skills complementarias
 
+- `international-payments`: empresas de EE. UU. o ventas fuera de Chile (Stripe,
+  merchant of record, sales tax, IVA, leyes de suscripción). Un proyecto que cobra
+  en Chile **y** fuera usa ambas.
 - `project-starter-rules`: idempotencia de webhooks entrantes, contrato de errores y
   datos personales a nivel de proyecto. Esta skill baja esas reglas al caso de pagos.
 - Skills de pagos de terceros: se auditaron varias (ver sources.md); ninguna se
@@ -123,6 +129,11 @@ monto alterado, reembolso parcial) en el ambiente de integración y mostrar la s
 
 ## Versiones
 
+- **v1.2** (tras correr los evals): el barrido de Webpay no aprueba solo con
+  `status`; cobro confirmado sin transición local queda para revisión; efectos
+  posteriores al pago como trabajo durable; eventos persistidos sin procesar se
+  retoman; pago directo a vendedores en productos Mall marcado sin verificar.
+- **v1.1**: enlace a la skill `international-payments` para ventas fuera de Chile.
 - **v1.0** (2026-12-05): catálogo de proveedores, reglas de integración y mapa legal
   iniciales. Fuentes: documentación oficial de proveedores, textos de BCN, SII, CMF y
   Banco Central, y prácticas reescritas de ocho skills públicas auditadas.

@@ -199,7 +199,10 @@ Banco Central, Compendio de Normas Financieras Cap. III.J.2; Ley 20.950; Ley 21.
 - **Cómo quedar fuera** (inferencia de las definiciones, no criterio del
   regulador): usar el producto *split* o *mall* de un proveedor licenciado, donde
   el proveedor paga directo a cada vendedor y la plataforma solo recibe su
-  comisión. Nunca pasar los fondos por la cuenta de la plataforma.
+  comisión. Nunca pasar los fondos por la cuenta de la plataforma. Que el producto
+  elegido (Webpay Mall, split de un PSP) abone a cada vendedor en **su propia
+  cuenta** está *sin verificar*: confirmarlo por escrito con el proveedor antes de
+  basar la arquitectura en ello.
 - Guardar saldos de usuarios apunta a las reglas de emisores de prepago
   (Ley 20.950).
 - Iniciadores de pago (Ley 21.521 art. 20) se registran en la CMF y no pueden

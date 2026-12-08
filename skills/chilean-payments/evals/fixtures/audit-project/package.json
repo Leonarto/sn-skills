@@ -1,0 +1,1 @@
+{ "name": "audit-project", "private": true, "dependencies": { "next": "16.5.0", "pg": "8.13.0" } }

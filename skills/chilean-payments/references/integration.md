@@ -74,6 +74,9 @@ paid    → partially_refunded | refunded | disputed
 - La transición se hace con un `UPDATE ... WHERE status = <esperado>`; si no afecta
   filas, el evento era duplicado o tardío y se ignora. Un pago `paid` nunca vuelve a
   `pending` ni a `failed`.
+- **Cobro confirmado por el proveedor cuya transición local no aplica** (el pago ya
+  estaba `canceled` o `expired`): no se ignora en silencio. Queda marcado para
+  revisión y alerta, porque hay dinero cobrado sin pedido pagado.
 - `buy_order` / referencia externa única por intento de pago: un pedido puede tener
   varios intentos, pero como máximo uno `paid` (restricción en la BD).
 - Guardar los ids del proveedor (pago, cliente, suscripción, inscripción) y el
@@ -87,14 +90,19 @@ paid    → partially_refunded | refunded | disputed
 2. Rechazar firmas con marca de tiempo fuera de tolerancia (≈5 min) para evitar
    repeticiones.
 3. Insertar el evento en `payment_events` (unicidad) **antes** de responder 2xx. Si
-   ya existía, responder 2xx sin reprocesar.
+   ya existía **y está procesado**, responder 2xx sin reprocesar; si existe pero
+   quedó sin procesar (falló el encolado o el proceso cayó), se reprocesa. Un
+   barrido retoma los eventos persistidos y no procesados.
 4. Procesar: releer el pago por API, validar monto y moneda, aplicar la transición.
    Efectos no idempotentes (correo, stock, documento tributario) van después de la
-   transición exitosa.
+   transición exitosa. Se encolan como trabajo durable en la misma transacción
+   que la transición (no un callback en memoria que se pierde si el proceso cae).
+   No mantener una transacción de BD abierta durante la llamada al proveedor.
 5. Responder dentro del plazo del proveedor (Klap ~10 s y reversa si no; TUU ~5 s;
    Mercado Pago ~22 s; Khipu ~30 s). Si el proceso es lento, persistir, responder y
    procesar en cola.
-6. Devolver no-2xx solo cuando se quiere el reintento.
+6. Devolver no-2xx solo cuando se quiere el reintento (fallas transitorias). Un
+   evento desconocido o que no corresponde al proyecto se registra y responde 2xx.
 7. La ruta del webhook queda fuera de la autenticación de sesión y de CSRF, pero no
    de la verificación de firma. El secreto de firma se trata como una llave de API.
 8. Proveedor sin firma: la notificación no prueba nada; solo dispara la relectura.
@@ -134,9 +142,12 @@ Flujo Webpay Plus (REST, credenciales en headers `Tbk-Api-Key-Id` y
    `status == "AUTHORIZED"`. Además comparar `amount` y `buy_order` con el pedido.
 5. Commit es idempotente a nivel de negocio en el proyecto: si el pago ya está
    `paid`, la recarga del retorno muestra el resultado guardado sin volver a llamar.
-6. No hay webhook: el barrido de la sección 1 consulta `status(token)` para los
-   pendientes (el usuario pagó y cerró la pestaña antes de volver). Hacer commit lo
-   antes posible tras el retorno; el plazo máximo está *sin verificar*.
+6. No hay webhook: el barrido de la sección 1 cubre al usuario que pagó y cerró la
+   pestaña antes de volver. **Nunca marcar pagado solo con `status(token)`**: el
+   barrido intenta el commit y aprueba con el resultado del commit. Qué devuelve
+   `status` y si Transbank reversa una transacción autorizada que nunca se confirmó
+   está *sin verificar*: confirmarlo en la doc antes de diseñar el barrido. Hacer
+   commit lo antes posible tras el retorno; el plazo máximo está *sin verificar*.
 7. Guardar `authorization_code`, `payment_type_code`, `installments_number`,
    últimos 4 dígitos, `transaction_date`: se muestran en el comprobante y sirven de
    evidencia.

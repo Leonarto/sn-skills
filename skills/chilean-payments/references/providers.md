@@ -42,7 +42,7 @@ Comisiones sin IVA. Confirmar en la doc oficial antes de programar o cotizar.
 | Checkout con tarjeta, pago único | Adquirente directo (menor comisión) o PSP (alta rápida, más medios) | Transbank Webpay Plus, Getnet, Klap · Flow, Payku, Mercado Pago |
 | Checkout barato por transferencia | Iniciador A2A | Khipu (0,69 %), Fintoc, ETpay |
 | Suscripción SaaS | Tarjeta inscrita + motor de cobro; sumar PAC para retención | Oneclick Mall con cobro propio, Fintoc Subscriptions (tarjeta + PAC), Toku (PAT + PAC), Mercado Pago `preapproval`, Reveniu, Flow |
-| Marketplace con reparto | Producto Mall o split del proveedor (ver perímetro en legal.md) | Webpay / Oneclick Mall, Mercado Pago Split, Fintoc split, Flow |
+| Marketplace con reparto | Producto Mall o split del proveedor, confirmando que abona directo a cada vendedor (ver perímetro en legal.md) | Webpay / Oneclick Mall, Mercado Pago Split, Fintoc split, Flow |
 | B2B de ticket alto | A2A o cuentas de recaudación (ojo con límites bancarios del pagador) | Fintoc, Khipu, ETpay, Toku |
 | Presencial | Adquirente o mPOS | Transbank, Getnet, Klap, Compraquí, TUU, SumUp, Mercado Pago Point |
 | Clientes extranjeros / cobro en USD | PSP transfronterizo o sociedad extranjera | dLocal, PayPal, Stripe (solo con entidad extranjera) |

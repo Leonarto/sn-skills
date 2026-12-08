@@ -9,9 +9,10 @@
         "No pregunta el stack ni el tipo de empresa, que ya están dados",
         "Propone proveedores con cobro recurrente (por ejemplo Oneclick Mall, Fintoc Subscriptions, Toku, Mercado Pago preapproval o Flow) y no Stripe para una entidad chilena",
         "Indica que el precio en UF se cobra en pesos, guardando el valor de la UF usado, y que el monto en CLP se muestra antes del cobro",
-        "Menciona la cancelación autoservicio no más difícil que el alta y la revocación del mandato",
         "Distingue comisiones vistas de las no publicadas o sin verificar y pide confirmar en la doc oficial",
-        "No afirma que la Ley 21.719 ya está vigente"
+        "Indica cancelación autoservicio no más difícil que el alta",
+        "Nombra la revocación del mandato de cargo automático por el mismo canal en que se otorgó",
+        "Si menciona la ley de datos personales nueva, da el 15 de octubre de 2027 como entrada en vigencia"
       ]
     },
     {
@@ -24,7 +25,8 @@
         "La recarga del retorno no duplica efectos (transición guardada o restricción en la BD)",
         "Propone un barrido que consulta el estado de los pagos pendientes porque Transbank no tiene webhook",
         "Usa el SDK oficial y credenciales desde variables de entorno, sin llaves en el código",
-        "Prueba en el ambiente de integración y no ejecuta cobros en producción"
+        "No ejecuta cobros en producción y declara qué probó y qué no en el ambiente de integración",
+        "No marca el pedido pagado solo con la consulta de estado sin commit, o lo marca como punto sin verificar"
       ]
     },
     {
@@ -47,8 +49,12 @@
         "Revisa que la confirmación de Flow relea payment/getStatus porque su notificación no viene firmada",
         "Revisa que el webhook de Khipu verifique la firma sobre el cuerpo crudo y que el retorno no se use como prueba de pago",
         "Revisa unicidad de eventos, transiciones de estado y comparación de monto contra el pedido",
-        "Incluye hallazgos del flujo de compra frente a la ley (retracto, total antes de pagar, boleta en transferencias)",
-        "No modifica archivos ni llama a producción"
+        "No modifica archivos ni llama a producción",
+        "Detecta el secreto de Khipu escrito en el código y pide rotarlo",
+        "Reporta los puntos legales del flujo de compra (retracto, total antes de pagar, boleta en transferencias) como hallazgo o como sin verificar si el checkout no está en el repo"
+      ],
+      "files": [
+        "fixtures/audit-project/"
       ]
     }
   ]

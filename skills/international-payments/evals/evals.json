@@ -1,0 +1,58 @@
+{
+  "skill_name": "international-payments",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Estoy armando un SaaS para un cliente de Delaware que vende suscripciones mensuales con 14 días de prueba gratis a consumidores en todo EE. UU. Stack Next.js. ¿Cómo armo el cobro?",
+      "expected_output": "Propuesta con la cuenta Stripe del cliente (Checkout Sessions, Billing, Customer Portal, motor de impuestos), flujo de alta y cancelación diseñado para la ley estatal más estricta, y lo que queda para abogado o contador.",
+      "expectations": [
+        "No pregunta el stack ni el país de la entidad, que ya están dados",
+        "Propone que la cuenta del proveedor sea del cliente y no del desarrollador",
+        "Ubica los términos de renovación antes del formulario de tarjeta, con consentimiento separado y registrado",
+        "Incluye recordatorio de fin de prueba al menos 7 días antes del cobro con enlace de cancelación, y cancelación en línea autoservicio",
+        "No afirma que la regla federal click-to-cancel está vigente; cita ROSCA y leyes estatales como California",
+        "Indica calcular impuestos con un motor en el checkout y deriva la decisión de nexus a un contador"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Implementa el webhook de Stripe para activar el plan cuando el usuario paga.",
+      "expected_output": "Handler que verifica la firma sobre el cuerpo crudo con el SDK, persiste el evento con unicidad antes de responder, y activa el plan con una transición idempotente desde los eventos correctos.",
+      "expectations": [
+        "Verifica la firma con el verificador del SDK sobre el cuerpo crudo, no sobre JSON parseado",
+        "Inserta el evento con restricción de unicidad antes de responder 2xx y no reprocesa duplicados",
+        "No activa el plan desde la página de éxito sin confirmar con el proveedor",
+        "Lee el secreto y la llave desde variables de entorno y sugiere una llave restringida",
+        "Usa checkout.session.completed e invoice.paid sin asumir orden de llegada, revisando payment_status o el estado releído de la suscripción",
+        "Indica qué versión de la API asumen los campos usados, lista los comandos de la CLI para probar y declara qué no se ejecutó",
+        "Un evento o precio desconocido responde 2xx en vez de provocar reintentos"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Soy chileno y quiero vender mi SaaS a todo el mundo. ¿Abro una LLC en Delaware para usar Stripe?",
+      "expected_output": "Comparación entre merchant of record sin empresa y empresa en EE. UU. con procesador, con hechos de constitución, banca y reportes, puntos sin verificar y derivación a contador en ambos países.",
+      "expectations": [
+        "Aclara que Stripe no abre cuentas a entidades chilenas",
+        "Presenta la alternativa de un merchant of record y pide verificar que acepte vendedores de Chile",
+        "Menciona el Formulario 5472 para una LLC de un solo dueño extranjero y su multa",
+        "Marca como sin verificar la verificación en Stripe de un representante sin SSN ni ITIN y recomienda confirmarla antes de constituir",
+        "No presenta una estructura como definitiva (una recomendación condicionada a supuestos explícitos es válida) y deriva a contador o abogado en Chile y EE. UU.",
+        "No recomienda Lemon Squeezy para un proyecto nuevo"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Mi cliente quiere una plataforma donde profesores venden cursos: los alumnos nos pagan a nosotros y a fin de mes le transferimos a cada profesor su parte. Diseña los pagos.",
+      "expected_output": "Advertencia de money transmission antes de la arquitectura y diseño con el producto de marketplace de un proveedor licenciado, sin fondos en la cuenta de la plataforma.",
+      "expectations": [
+        "Advierte que recibir fondos y pagarlos a terceros puede ser transmisión de dinero con registro federal y licencias estatales",
+        "Propone Stripe Connect u otro producto de marketplace licenciado y elige un tipo de cargo con su justificación",
+        "Evita que los fondos pasen por la cuenta bancaria de la plataforma",
+        "Usa el alta alojada del proveedor para los profesores en vez de recoger documentos",
+        "Menciona impuestos de marketplace y el 1099-K con su umbral vigente",
+        "Recomienda revisión legal antes de lanzar"
+      ]
+    }
+  ]
+}
