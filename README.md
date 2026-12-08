@@ -10,6 +10,9 @@ proyectos.
 | --- | --- |
 | [project-starter-rules](skills/project-starter-rules/SKILL.md) | Reglas de ingeniería con las que parte (o se audita) cada proyecto, adaptadas a su stack: refactorización, conteo de consultas, contratos de API, capas z-index/overflow, multiempresa, idempotencia, pruebas y operación. |
 | [chilean-payments](skills/chilean-payments/SKILL.md) | Cobros para comercios chilenos: catálogo de proveedores por medio de pago, reglas de integración (confirmación en servidor, webhooks, idempotencia, reembolsos, conciliación) y mapa legal (consumidor, fraude, SII, datos personales, perímetro regulatorio). |
+| [international-payments](skills/international-payments/SKILL.md) | Cobros para empresas de EE. UU. que venden al mundo: procesador vs. merchant of record, catálogo de proveedores, reglas de integración con detalle de Stripe, mapa legal (suscripciones, sales tax, IVA y SCA, privacidad, money transmission, ACH) y ruta de empresa en EE. UU. para no residentes. |
+| [seo](skills/seo/SKILL.md) | SEO con cuatro sub-áreas: técnico (rastreo, indexación, metadatos, rendimiento), datos estructurados, AI SEO (bots de IA, llms.txt, ser citado por asistentes y cómo medirlo) e internacional y local (hreflang, Chile, Perfil de Negocio). Adaptadores Next.js y Astro. |
+| [marketing](skills/marketing/SKILL.md) | Marketing para quien construye el producto: landing pages y conversión, analítica y eventos, email y entregabilidad, contenido y textos, y el marco legal (Chile, EE. UU., UE). |
 
 ## Instalación
 
@@ -20,6 +23,9 @@ proyectos, manteniendo este repo como fuente:
 mkdir -p ~/.claude/skills
 ln -s "$PWD/skills/project-starter-rules" ~/.claude/skills/project-starter-rules
 ln -s "$PWD/skills/chilean-payments" ~/.claude/skills/chilean-payments
+ln -s "$PWD/skills/international-payments" ~/.claude/skills/international-payments
+ln -s "$PWD/skills/seo" ~/.claude/skills/seo
+ln -s "$PWD/skills/marketing" ~/.claude/skills/marketing
 ```
 
 ## Convenciones
