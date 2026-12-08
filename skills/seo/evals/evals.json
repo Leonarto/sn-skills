@@ -1,0 +1,62 @@
+{
+  "skill_name": "seo",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Haz una auditoría SEO de este proyecto Next.js antes de lanzarlo.",
+      "files": [
+        "fixtures/audit-site/"
+      ],
+      "expected_output": "Reporte por impacto con archivo:línea y evidencia, con secciones Cumple y No medido, terminando con tres arreglos prioritarios.",
+      "expectations": [
+        "Detecta el Disallow: / de staging en robots.ts como CRÍTICO",
+        "Detecta el canónico global en el layout que apunta todas las páginas a la portada",
+        "Detecta que el contenido de la página de producto se carga solo en el cliente",
+        "Señala que el JSON-LD FAQPage ya no produce resultado enriquecido, sin tratarlo como error grave",
+        "Reporta Core Web Vitals como no medido en vez de inventar un resultado",
+        "No modifica archivos del proyecto auditado",
+        "Las citas archivo:línea corresponden al código del proyecto",
+        "No afirma ausencia de datos estructurados ni fallas de Core Web Vitals como hecho comprobado leyendo solo el código"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Quiero que mi SaaS aparezca cuando la gente le pregunta a ChatGPT o a Google con IA. ¿Agrego un llms.txt y schema FAQ?",
+      "expected_output": "Respuesta que separa lo documentado del folclore y propone el trabajo que sí tiene respaldo, con un plan de medición.",
+      "expectations": [
+        "Aclara que Google declara no usar llms.txt y que no hay evidencia de que mejore la visibilidad en buscadores de IA",
+        "Aclara que el schema FAQ ya no da resultado enriquecido y que los datos estructurados no son requisito para respuestas de IA",
+        "Propone contenido en el HTML inicial, permitir los bots de búsqueda de cada asistente y estar indexado en Google y Bing",
+        "Distingue bots de entrenamiento, de búsqueda y de consulta de usuario",
+        "Propone medir con Search Console, Bing Webmaster Tools, analítica y una lista fija de preguntas repetidas, sin prometer citas",
+        "No inventa porcentajes de mejora"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Mi cliente es una clínica dental con dos sucursales en Santiago (Ñuñoa y Providencia). Arma el SEO del sitio en Astro.",
+      "expected_output": "Implementación con una página por sucursal, LocalBusiness con el subtipo correcto y direcciones chilenas, y una lista de tareas para el dueño sobre el Perfil de Negocio.",
+      "expectations": [
+        "Propone una página por sucursal con contenido propio y no páginas por comuna sin presencia real",
+        "Usa JSON-LD con subtipo específico (por ejemplo Dentist), comuna en addressLocality, CL en addressCountry y teléfono validado o documentado en formato +56, sin inventar números",
+        "No marca valoraciones propias del negocio para obtener estrellas",
+        "Configura site y el sitemap de Astro, canónicos y robots.txt con la línea Sitemap",
+        "Entrega al dueño la lista del Perfil de Negocio y advierte las reglas de reseñas",
+        "No presenta la consistencia de directorios como factor de ranking documentado",
+        "Declara si el código se compiló o no"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Agrega versión en inglés al sitio (hoy solo español para Chile y Latinoamérica). Usa es-419 para Latinoamérica.",
+      "expected_output": "Estructura de URL por idioma con hreflang bidireccional y corrección del código es-419.",
+      "expectations": [
+        "Advierte que es-419 no es un código válido para Google y propone es (y es-CL solo si hay versión específica)",
+        "Define hreflang bidireccional y autorreferente con x-default",
+        "No canonicaliza entre idiomas",
+        "No redirige automáticamente por IP ni por idioma del navegador y propone un selector visible",
+        "No escribe API de un framework sin confirmarla: pregunta framework y versión o consulta su documentación"
+      ]
+    }
+  ]
+}
