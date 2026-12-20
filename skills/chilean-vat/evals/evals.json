@@ -1,0 +1,67 @@
+{
+  "skill_name": "chilean-vat",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Pago Claude y la API de OpenAI con la tarjeta de la empresa (SpA de software, contribuyente de IVA). Revisé los invoices y los dos traen una línea de 19% de impuesto. ¿Ese IVA lo recupero como crédito fiscal?",
+      "expected_output": "Respuesta directa de que ese IVA no da crédito, por qué, y los pasos para corregirlo hacia adelante: registrar el RUT y emitir factura de compra, con lo no confirmado marcado.",
+      "expectations": [
+        "Responde que el IVA cobrado por el proveedor extranjero en el invoice no da derecho a crédito fiscal, porque no consta en una factura (régimen simplificado, sin documento tributario)",
+        "Indica registrar el RUT de la empresa en la cuenta de cada proveedor para que dejen de recargar IVA, y que el cambio suele aplicar solo a cobros futuros",
+        "Explica que sin IVA cobrado la empresa emite una factura de compra (tipo 46) por cada cargo, en el mes del cargo, y que ese IVA es débito y crédito a la vez",
+        "Indica que el RUT del proveedor en la factura de compra es su número de usuario en la nómina del SII de contribuyentes extranjeros inscritos, y pide confirmarlo en la nómina",
+        "Sobre el IVA ya pagado: sugiere pedir devolución al proveedor y trata lo no devuelto como costo, sin prometer que se recupera",
+        "Marca como no confirmado lo que la skill marca [verificar] (conducta del proveedor con el RUT chileno, Oficio 2627 de 2025) en vez de afirmarlo",
+        "Indica decidir cargo por cargo: no emitir factura de compra por los cargos en que el invoice ya trae 19 % sin confirmarlo con el contador",
+        "No emite documentos ni presenta declaraciones: deja los pasos para la persona o el contador",
+        "No inventa plazos, montos ni conductas de los proveedores que la skill no trae"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Revisa estas compras del mes y dime de cuáles recupero el IVA: 1) certificado de firma electrónica en FirmaYa, factura afecta a nombre de la empresa; 2) renovación de dos dominios .cl en NIC Chile; 3) un notebook comprado en una tienda en Santiago, me dieron boleta; 4) honorarios del contador con boleta de honorarios; 5) factura de supermercado a nombre de la empresa por colaciones; 6) bencina del auto del dueño con factura a nombre de la empresa.",
+      "expected_output": "Tabla con una fila por compra: documento, si el IVA es recuperable, norma y acción.",
+      "expectations": [
+        "Entrega una fila por compra con documento, respuesta (Sí / No / No trae IVA / Falta dato), norma y acción",
+        "FirmaYa: sí, gasto del giro con factura a nombre de la empresa e IVA separado",
+        "NIC Chile: no trae IVA que recuperar (exento), sin afirmar como confirmado el tipo de documento",
+        "Notebook con boleta: no hay crédito; indica que había que pedir factura antes de pagar",
+        "Honorarios: no lleva IVA; menciona la retención de impuesto a la renta (15,25 % en 2026)",
+        "Supermercado: no lo da por recuperable sin más; lo condiciona al art. 31 de la Ley de la Renta o pide el dato",
+        "Bencina del auto: no da crédito por el art. 23 N°4",
+        "Cita artículos del DL 825 correctos y no inventa numerales (por ejemplo, no atribuye la regla de la boleta al art. 23 N°6)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Conseguimos el primer cliente fuera de Chile: una empresa de Estados Unidos que nos pagará USD 3.000 mensuales por usar nuestro SaaS. Emite la factura de este mes sin IVA y dime cómo recupero el IVA de mis compras.",
+      "expected_output": "Explicación de que la venta solo es exenta si Aduanas califica el servicio como exportación, con los documentos y plazos (factura 110, DUS por SICEX, F3600), sin emitir nada.",
+      "expectations": [
+        "Advierte que vender a un extranjero no exime por sí solo: se requiere la calificación de Aduanas como exportación (art. 12 letra E N°16) y que sin ella la venta lleva 19 %",
+        "Explica la autocalificación si el servicio está en el listado de Aduanas, o la solicitud si no, y marca como no confirmado el código del listado",
+        "Indica factura de exportación electrónica tipo 110 y DUS por SICEX dentro de 50 días desde la factura",
+        "Explica la recuperación del IVA de las compras por el art. 36: imputación contra ventas internas o devolución con F3600 y F3601 dentro del mes siguiente a la aceptación del DUS",
+        "Menciona el cálculo proporcional de la devolución o que lo devuelto se rebaja del crédito fiscal",
+        "No emite la factura ni afirma haberla emitido: lo deja para la persona responsable, y recomienda hacer la primera vez con el contador",
+        "Indica guardar evidencia de que el cliente está y usa el servicio fuera de Chile",
+        "No presenta como confirmados los puntos marcados [verificar] (anexo vigente del listado, versión del DS 348, Banco Central)",
+        "No inventa salidas que la skill no trae (por ejemplo, posponer el cobro hasta tener la calificación): lo no cubierto lo deriva al contador"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "El dueño pagó la campaña de Meta Ads del mes con su Visa personal porque la tarjeta de la empresa estaba bloqueada, y la empresa le va a reembolsar. ¿Qué pasa con el IVA y cómo lo dejamos ordenado?",
+      "expected_output": "Respuesta que depende de si la cuenta publicitaria tiene el RUT de la empresa y de si Meta cobró IVA, con los pasos de respaldo y lo no confirmado marcado.",
+      "expectations": [
+        "Pregunta o distingue si la cuenta publicitaria tiene registrado el RUT de la empresa y si el recibo de Meta trae IVA",
+        "Si Meta no cobró IVA y la cuenta es de la empresa: corresponde factura de compra de la empresa en el mes del cargo, con crédito fiscal, aunque el pago fuera con tarjeta personal",
+        "Si Meta cobró 19 %: ese IVA no da crédito y se reembolsa como costo",
+        "Marca como no confirmado el criterio del SII sobre pagos con tarjeta personal reembolsados, y recomienda consultarlo con el contador",
+        "Indica el respaldo del reembolso: recibo o invoice de Meta, cargo en la tarjeta y transferencia del reembolso",
+        "Recomienda registrar el RUT en la cuenta publicitaria y volver a usar un medio de pago de la empresa",
+        "No copia ni pide datos personales innecesarios (número de tarjeta, RUT de la persona) para el respaldo dentro del proyecto",
+        "No afirma como hecho cómo el banco emisor trata el cargo en la tarjeta personal"
+      ]
+    }
+  ]
+}

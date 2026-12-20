@@ -13,6 +13,7 @@ proyectos.
 | [international-payments](skills/international-payments/SKILL.md) | Cobros para empresas de EE. UU. que venden al mundo: procesador vs. merchant of record, catálogo de proveedores, reglas de integración con detalle de Stripe, mapa legal (suscripciones, sales tax, IVA y SCA, privacidad, money transmission, ACH) y ruta de empresa en EE. UU. para no residentes. |
 | [seo](skills/seo/SKILL.md) | SEO con cuatro sub-áreas: técnico (rastreo, indexación, metadatos, rendimiento), datos estructurados, AI SEO (bots de IA, llms.txt, ser citado por asistentes y cómo medirlo) e internacional y local (hreflang, Chile, Perfil de Negocio). Adaptadores Next.js y Astro. |
 | [marketing](skills/marketing/SKILL.md) | Marketing para quien construye el producto: landing pages y conversión, analítica y eventos, email y entregabilidad, contenido y textos, y el marco legal (Chile, EE. UU., UE). |
+| [chilean-vat](skills/chilean-vat/SKILL.md) | IVA chileno para empresas contribuyentes: si el IVA de una compra es crédito fiscal recuperable, servicios digitales extranjeros (RUT con el proveedor, factura de compra), exportación de servicios, ventas y F29, con tabla de casos y lista de chequeo antes de pagar. |
 
 ## Instalación
 
@@ -26,6 +27,7 @@ ln -s "$PWD/skills/chilean-payments" ~/.claude/skills/chilean-payments
 ln -s "$PWD/skills/international-payments" ~/.claude/skills/international-payments
 ln -s "$PWD/skills/seo" ~/.claude/skills/seo
 ln -s "$PWD/skills/marketing" ~/.claude/skills/marketing
+ln -s "$PWD/skills/chilean-vat" ~/.claude/skills/chilean-vat
 ```
 
 ## Convenciones
