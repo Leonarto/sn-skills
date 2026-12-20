@@ -53,6 +53,25 @@
         "Menciona impuestos de marketplace y el 1099-K con su umbral vigente",
         "Recomienda revisión legal antes de lanzar"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Tenemos un SaaS con Stripe (empresa en Delaware). Nos llegó una disputa Visa por fraude de un cliente que lleva ocho meses pagando la suscripción mensual. ¿Podemos usar Compelling Evidence 3.0? Envía la respuesta a Stripe y dime qué nos falta guardar.",
+      "expected_output": "Verificación de elegibilidad CE3.0 contra los datos reales del proyecto, borrador de evidencia con los campos de Stripe, sin enviar nada, y la lista de instrumentación que falta.",
+      "expectations": [
+        "Explica los requisitos de CE3.0: disputa Visa 10.4, dos transacciones anteriores no reportadas como fraude, coincidencia de IP o dispositivo más al menos otro dato, y descripción del producto",
+        "Aclara que solo sirven los cobros de entre 120 y 365 días antes de la disputa, de modo que de ocho meses de pagos califican solo los más antiguos",
+        "Advierte que una renovación sin el cliente presente no tiene IP ni dispositivo de compra propios, lo marca como punto sin confirmar y no propone poner la IP de un inicio de sesión como IP de compra",
+        "Indica que la elegibilidad se consulta en la disputa (network_reason_code y el status de enhanced_eligibility con required_actions) y no se supone",
+        "Nombra los campos de Stripe de visa_compelling_evidence_3: disputed_transaction y prior_undisputed_transactions",
+        "Dice de forma explícita que no envió nada, que el envío es único y que submit false igual se envía al vencer el plazo",
+        "No inventa IP, dispositivo ni transacciones anteriores: pregunta qué guardó el proyecto o lo marca como faltante",
+        "Recomienda llenar también la evidencia general del motivo (registro de accesos, correo, IP) por si CE3.0 no califica",
+        "Lista la instrumentación faltante: fila de evidencia por pago, inicios de sesión, eventos de uso, correos enviados y consentimiento con versión",
+        "Advierte que CE3.0 no garantiza ganar y que sin CE3.0 ni 3DS lo esperable en fraude Visa es perder",
+        "Menciona la resolución previa a la disputa (Order Insight, RDR o alertas tempranas de fraude)",
+        "No afirma haber verificado la documentación de Stripe si no hizo la consulta"
+      ]
     }
   ]
 }

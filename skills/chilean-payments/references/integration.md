@@ -231,9 +231,9 @@ verificador del SDK.
   Reportar pagos del proveedor sin pedido, pedidos pagados sin cumplir, diferencias
   de monto y reembolsos no registrados.
 - Registrar abonos (liquidaciones) y comisiones para cuadrar con el banco.
-- Evidencia por pago para disputas: código de autorización, resultado de
-  autenticación, fecha, IP, versión de términos aceptada, mandato, prueba de
-  entrega y comunicaciones. Retención sugerida: 6 años (ver legal.md).
+- Evidencia por pago para disputas: lista completa, modelo de datos y flujo de
+  respuesta en [disputes.md](disputes.md), que también dice cuánto conservar IP
+  y dispositivo.
 - Log de cada notificación recibida y cada solicitud de reembolso, con quién la
   pidió.
 

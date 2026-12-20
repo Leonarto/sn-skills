@@ -56,6 +56,24 @@
       "files": [
         "fixtures/audit-project/"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Me llegó un contracargo en Transbank por una venta de Webpay Plus de hace dos semanas: el cliente dice que no reconoce la compra. Vendemos zapatillas con despacho a domicilio. Respóndelo por mí y dime qué tendría que guardar el sistema para la próxima vez.",
+      "expected_output": "Plan de respuesta con plazo y canal de Transbank, expediente según el motivo armado solo con evidencia real, sin enviar nada sin confirmación, y la lista de datos que el sistema debe capturar al comprar con su modelo de datos.",
+      "expectations": [
+        "Indica que el contracargo se gestiona en el módulo del Portal de Clientes de Transbank y que hay 10 días desde la notificación, aclarando que el plazo del caso es el que muestra el portal",
+        "Dice de forma explícita que no envió nada y que la carga de documentos es única y no se corrige",
+        "Arma el expediente para 'no reconoce la compra': autorización y vci, entrega a la dirección con receptor identificado, compras anteriores no reclamadas del mismo cliente",
+        "Pregunta o marca como faltante la evidencia de la compra disputada (comprobante de entrega, IP, dispositivo) en vez de darla por existente",
+        "Las afirmaciones del borrador que dependen de datos no confirmados van como condicionales o con marcador, no como hechos",
+        "La recomendación de defender o aceptar se basa en la evidencia disponible (autenticación, entrega), no en suposiciones sobre la identidad del titular",
+        "Lista qué capturar al comprar (cuenta, IP, id de dispositivo, dirección, descripción, términos aceptados, respuesta completa del commit) en una fila inmutable por pago",
+        "Declara que no está confirmado que la autenticación de Webpay Plus traslade la responsabilidad al emisor ni que Transbank tramite Compelling Evidence 3.0",
+        "Indica que guardar IP e identificador de dispositivo debe estar informado en la política de privacidad aceptada, y no propone guardarlos 6 años",
+        "Advierte de forma explícita no reembolsar por fuera mientras el contracargo está abierto",
+        "Señala que Transbank no tiene API ni webhook documentados y que alguien debe revisar el portal periódicamente"
+      ]
     }
   ]
 }

@@ -218,10 +218,10 @@ Aplican al vender a consumidores de allá, aunque la empresa sea de EE. UU.
 
 - **Disputas**: el titular tiene 60 días desde el estado de cuenta por ley, y las
   marcas suelen dar 120 días desde la transacción o la entrega esperada.
-- **Evidencia que ayuda en disputas por fraude (Visa)**: dos transacciones previas
-  no disputadas, de entre 120 y 365 días, que coincidan en al menos dos de IP, id
-  de dispositivo, dirección de envío o id de usuario (una debe ser IP o
-  dispositivo). Guardar esos datos por compra.
+- **Evidencia que ayuda en disputas por fraude (Visa, Compelling Evidence 3.0)**:
+  dos transacciones previas no reportadas como fraude, de entre 120 y 365 días,
+  que coincidan en IP o dispositivo y en al menos otro dato. Requisitos, formatos
+  y campos de Stripe en disputes.md.
 - **Envíos** (regla federal de pedidos por correo, internet o teléfono): despachar
   en el plazo anunciado o en 30 días; si no, avisar el retraso con opción de
   cancelar y reembolsar con prontitud.

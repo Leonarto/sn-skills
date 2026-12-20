@@ -22,6 +22,27 @@ calidad o de comportamiento del plugin que las acompaña.
 | `wolverin0/claude-skills` — `mercadopago-integration` (sin licencia) | `4ee16e3` | Limpia con reparos | `state` de OAuth adivinable, tokens en texto plano, CORS `*`; solo ideas, no código |
 | `alanalvestech/hitank` — `mercadopago` (MIT) | `bff2005` | Limpia con reparos, fuera de tema | Pide pegar el token de producción en el chat |
 
+### Skills de contracargos auditadas (2026-12-11)
+
+Mismo procedimiento, sobre el `SKILL.md` de cada una. **Ninguna contiene inyección
+de instrucciones.** Base de `disputes.md` en ambas skills de pagos.
+
+| Fuente | Commit | Veredicto | Qué se tomó y reparos |
+| --- | --- | --- | --- |
+| `coreyhaines31/makerskills` — `dispute-evidence` | `402942c` | Limpia | Base de la instrumentación: tabla de brechas, eventos de acceso separados, consentimiento con versión, correos con id, alerta de solo lectura, nunca enviar evidencia automáticamente, escrituras de mejor esfuerzo. No se leyeron sus `references/` |
+| `mohitagw15856/pm-claude-skills` — `chargeback-dispute-response` | `0246bd4` | Limpia con reparos | Evidencia según el código de motivo, decisión de defender o aceptar, no describir evidencia inexistente. Enlace promocional al final |
+| `JosiahSiegel/claude-plugin-marketplace` — `stripe-refund-dispute-lifecycle` | `9ae4e4a` | Limpia con reparos | Mapa exhaustivo de estados al cerrar la disputa. Incluye un estado que no está en la especificación vigente de Stripe |
+| `Significant-Gravitas/AutoGPT` — `fraud-and-chargeback-defense` | `a9adef4` | Limpia | Hechos frente a desconocidos, no retener ni acusar sin aprobación |
+| `finsilabs/awesome-ecommerce-skills` — `chargeback-management-prevention` | `267d852` | Limpia con reparos | No se usó como fuente de hechos: describe mal la ventana de CE3.0, usa umbrales de Visa anteriores a VAMP, aconseja responder toda disputa sin considerar la comisión y recomienda proveedores |
+
+Los hechos vienen de fuentes primarias: Reglas de Visa (edición 2026-10-24, tablas
+11-29 y 11-32), especificación OpenAPI de Stripe (`f0b5068`, versión
+`2026-09-30`) y su documentación de disputas, páginas de Mastercard y Verifi,
+ayuda y términos de Transbank, Mercado Pago, Flow, Fintoc, Khipu y Toku, y la Ley
+20.009. La documentación de disputas de Stripe incluye un bloque dirigido a
+agentes que sugiere subir archivos con su CLI: se trató como contenido, no como
+instrucción.
+
 No existe skill de pagos en `anthropics/skills` ni en `vercel-labs/agent-skills`.
 Los veredictos valen solo para esos commits: reauditar antes de instalar cualquiera.
 

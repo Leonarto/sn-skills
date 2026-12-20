@@ -203,7 +203,7 @@ Verificación: pruebas con firma inválida, marca de tiempo vieja y evento dupli
   las marcas (ver legal.md).
 - Ante una alerta temprana de fraude, evaluar reembolsar antes de que se convierta
   en disputa.
-- Responder disputas con la evidencia de la sección 14; una disputa bloquea el
+- Responder disputas según [disputes.md](disputes.md); una disputa bloquea el
   reembolso de ese pago.
 - Probar tarjetas robadas en masa (*card testing*) es el ataque típico a un
   checkout nuevo: límite de intentos por IP y sesión, y captcha en formularios
@@ -250,8 +250,8 @@ Usar el verificador del SDK de cada uno cuando exista.
   diferencias de monto. Registrar comisiones y abonos para cuadrar con el banco.
 - Evidencia por pago: consentimiento (texto, versión, fecha, IP, dispositivo),
   resultado de autorización (AVS, CVV, 3DS), registros de entrega o de uso,
-  recibos y recordatorios enviados, cancelaciones y reembolsos. Conservar el IP y
-  el id de dispositivo de compras anteriores: sirven para disputas por fraude.
+  recibos y recordatorios enviados, cancelaciones y reembolsos. Lista completa,
+  formatos y modelo de datos en [disputes.md](disputes.md).
 - Plazos de retención en legal.md.
 
 ## 15. Checklist de pruebas

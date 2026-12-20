@@ -4,14 +4,14 @@ description: >
   Guía para integrar y auditar cobros de empresas de EE. UU. que venden en EE. UU. y al
   resto del mundo: catálogo de proveedores por modelo (procesadores como Stripe, Adyen y
   PayPal; merchant of record como Paddle, Stripe Managed Payments y Polar; facturación;
-  marketplaces con Stripe Connect; ACH y SEPA), reglas de integración verificables con
-  detalle de Stripe (Checkout Sessions, webhooks, idempotencia, suscripciones,
+  marketplaces con Stripe Connect; ACH y SEPA), reglas de integración con
+  detalle de Stripe (Checkout Sessions, webhooks, suscripciones,
   impuestos, 3DS) y el mapa legal (ROSCA y leyes estatales de renovación automática,
   reglas de marcas de tarjeta, PCI DSS, sales tax, IVA y SCA en la UE, privacidad, money
-  transmission, OFAC, Nacha). Incluye la ruta de un fundador no residente que abre una
-  empresa en EE. UU. Usar al elegir pasarela o merchant of record fuera de Chile, al
-  implementar checkout, suscripciones, cobro por uso, marketplaces o ACH, al revisar
-  cancelación, pruebas gratis o impuestos, al evaluar una LLC o C-corp para cobrar, o al
+  transmission, OFAC, Nacha). Incluye la ruta de un fundador no residente en EE. UU. Usar
+  al elegir pasarela o merchant of record fuera de Chile, al implementar checkout,
+  suscripciones, cobro por uso, marketplaces o ACH, al revisar cancelación, pruebas
+  gratis o impuestos, al responder disputas (Compelling Evidence 3.0), al evaluar una LLC o C-corp para cobrar, o al
   auditar una integración internacional. Para comercios chilenos usar chilean-payments.
 ---
 
@@ -23,7 +23,8 @@ del comprador manda en impuestos y consumo) y **qué tan caro es equivocarse en
 suscripciones** (cancelación, pruebas gratis, renovación). Esta skill fija esas
 decisiones antes de escribir el checkout.
 
-Versión: **v1.1** · Datos de proveedores y normas vistos el **2026-12-05**.
+Versión: **v1.2** · Datos de proveedores y normas vistos el **2026-12-05**
+(disputas: 2026-12-11).
 
 ## Antes de usar cualquier dato de esta skill
 
@@ -49,6 +50,7 @@ Versión: **v1.1** · Datos de proveedores y normas vistos el **2026-12-05**.
 | [providers.md](references/providers.md) | se elige proveedor o modelo (procesador vs. merchant of record), se comparan comisiones o se vende en una región nueva |
 | [integration.md](references/integration.md) | se escribe o revisa código de checkout, webhook, suscripción, reembolso, impuestos o Connect |
 | [legal.md](references/legal.md) | se diseña alta y cancelación de suscripciones, pruebas gratis, precios, impuestos, ACH, o el proyecto recauda para terceros |
+| [disputes.md](references/disputes.md) | se diseña qué guardar por compra, llega una disputa o alerta de fraude, se pregunta por Compelling Evidence 3.0 o se arma la respuesta |
 | [us-company.md](references/us-company.md) | se evalúa abrir una LLC o C-corp, cuenta bancaria o cuenta Stripe siendo no residente |
 
 ## Modo elegir proveedor
@@ -92,17 +94,32 @@ internacional (detalle en [integration.md](references/integration.md)):
    antes de pedir la tarjeta, consentimiento separado y registrado, correo de
    confirmación, cancelación en línea en el mismo medio del alta, recordatorios de
    fin de prueba, renovación anual y cambio de precio.
-9. **Conciliación diaria** y evidencia por pago para disputas.
+9. **Conciliación diaria.**
+10. **Evidencia capturada al comprar y al usar**: cuenta, IP pública, dispositivo,
+    dirección, descripción y consentimiento por pago; inicios de sesión y uso
+    después. Es lo que permite Compelling Evidence 3.0 y cualquier otra defensa
+    ([disputes.md](references/disputes.md)).
 
 Verificación antes de entregar: checklist de pruebas de integration.md en sandbox,
 con la salida mostrada.
+
+## Modo disputa
+
+Ante una disputa, consulta o alerta de fraude, seguir
+[disputes.md](references/disputes.md) §6: registrar, contener, y dejar a una
+persona la decisión de defender o aceptar con el borrador de evidencia según el
+motivo. El agente no envía evidencia, no acepta disputas ni cargos de la marca, y
+no deja evidencia preparada en el proveedor sin confirmación (Stripe la envía sola
+al vencer el plazo). No declara transacciones anteriores ni datos que el proyecto
+no guardó.
 
 ## Modo auditoría
 
 1. Detectar proveedor, SDK y versión de API fijada; ubicar creación de pago, webhook,
    suscripciones, reembolsos, impuestos y cancelación.
 2. Recorrer las reglas de integration.md y el checklist de legal.md contra el código
-   y el flujo de compra. No modificar archivos ni llamar a producción.
+   y el flujo de compra. No modificar archivos ni llamar a producción. Incluir la
+   tabla de instrumentación de disputes.md §2.
 3. Reportar por impacto, sin preámbulo:
 
    ```
@@ -133,6 +150,10 @@ con la salida mostrada.
   reauditar el commit.
 
 ## Versiones
+
+- **v1.2** (2026-12-11): referencia de disputas: instrumentación, Compelling
+  Evidence 3.0 de Visa con los campos de Stripe, First-Party Trust, flujo de
+  respuesta, evidencia por motivo y resolución previa.
 
 - **v1.1** (tras correr los evals): eventos persistidos sin procesar se retoman;
   eventos desconocidos responden 2xx; sin transacción abierta durante llamadas al

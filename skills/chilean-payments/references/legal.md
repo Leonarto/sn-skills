@@ -119,7 +119,7 @@ Ley 19.496 (texto refundido: <https://www.bcn.cl/leychile/navegar?idNorma=116040
   decreto entre 15 y 35 UF; 35 UF según fuentes secundarias).
 - **Comercio (art. 6)**: debe adoptar medidas de seguridad; sus deficiencias pesan
   al repartir responsabilidad y el emisor puede repetir contra él vía contrato
-  (contracargos). De ahí la evidencia por pago de integration.md §11.
+  (contracargos). De ahí la evidencia por pago de disputes.md.
 - La autenticación reforzada de la CMF (NCG 538, exigible desde 2026-08-01) obliga a
   emisores, no al comercio; aun así, no desactivar 3DS para "mejorar conversión".
 

@@ -9,7 +9,7 @@ description: >
   (Ley 19.496 y retracto, reglamento de comercio electrónico, Ley 20.009 de fraude,
   boleta y SII, datos personales, PCI DSS, perímetro regulatorio de marketplaces). Usar
   al elegir pasarela o medio de pago en Chile, al implementar checkout, suscripciones,
-  PAT/PAC, transferencias, reembolsos o webhooks de pago, al revisar los términos y el
+  PAT/PAC, transferencias, reembolsos o webhooks de pago, al responder un contracargo o decidir qué evidencia guardar por compra, al revisar los términos y el
   flujo de compra frente a la ley, o al auditar una integración de pagos existente.
 ---
 
@@ -20,7 +20,8 @@ proveedor** (define comisión, medios y si hay webhook), **quién es la fuente d
 del pago** (nunca el navegador) y **qué exige la ley** antes y después de cobrar. Esta
 skill fija las tres desde el primer commit.
 
-Versión: **v1.2** · Datos de proveedores y normas vistos el **2026-12-05**.
+Versión: **v1.3** · Datos de proveedores y normas vistos el **2026-12-05**
+(contracargos: 2026-12-11).
 
 ## Antes de usar cualquier dato de esta skill
 
@@ -43,6 +44,7 @@ Versión: **v1.2** · Datos de proveedores y normas vistos el **2026-12-05**.
 | [providers.md](references/providers.md) | se elige proveedor o medio de pago, se comparan comisiones, o se necesita el flujo y sandbox de uno concreto |
 | [integration.md](references/integration.md) | se escribe o revisa código de cobro, webhook, reembolso, suscripción o conciliación |
 | [legal.md](references/legal.md) | se diseña el checkout, los términos, la cancelación, la boleta, o el proyecto recauda para terceros |
+| [disputes.md](references/disputes.md) | se diseña qué guardar por compra, llega un contracargo o un desconocimiento, o se arma el expediente para defender una venta |
 | [sources.md](references/sources.md) | se quiere saber de dónde salió cada práctica y qué skills de terceros se auditaron |
 
 ## Modo elegir proveedor
@@ -83,13 +85,26 @@ Reglas núcleo (detalle, modelo de datos y firmas por proveedor en
    proveedor. Nunca guardar CVV ni loguear números de tarjeta.
 7. **Conciliación diaria** contra el reporte o la API del proveedor: pagos sin pedido,
    pedidos pagados sin cumplir, montos distintos.
-8. **Lo legal va en el flujo, no en un PDF**: resumen con total en CLP antes de pagar,
+8. **Evidencia capturada al comprar**: cuenta, IP, id de dispositivo, dirección,
+   descripción del producto, términos aceptados y la respuesta completa del
+   proveedor, en una fila inmutable por pago; después, entrega o uso. Sin eso un
+   contracargo no se puede defender ([disputes.md](references/disputes.md)).
+9. **Lo legal va en el flujo, no en un PDF**: resumen con total en CLP antes de pagar,
    aviso de retracto, aceptación de términos con versión y fecha, confirmación por
    correo, documento tributario, cancelación tan fácil como la contratación.
 
 Verificación antes de entregar: correr el checklist de pruebas de integration.md
 (retorno sin pago, abandono, webhook duplicado, firma inválida, evento fuera de orden,
 monto alterado, reembolso parcial) en el ambiente de integración y mostrar la salida.
+
+## Modo contracargo
+
+Cuando llega un contracargo o un desconocimiento, seguir
+[disputes.md](references/disputes.md) §5: registrar el caso con su plazo, contener,
+decidir si se defiende o se acepta, armar el expediente según el motivo y dejarlo
+listo para una persona. El envío es único en Transbank, Mercado Pago y Fintoc: el
+agente no lo envía sin confirmación, no inventa evidencia que el proyecto no guardó
+y dice qué faltó para la próxima vez.
 
 ## Modo auditoría
 
@@ -99,7 +114,9 @@ monto alterado, reembolso parcial) en el ambiente de integración y mostrar la s
    en el código y en el flujo de compra. No modificar archivos ni llamar a producción.
    Lo que no está en el repo (checkout, términos, conciliación en otro servicio) va
    en "Sin verificar", no como hallazgo. La relectura por API se exige también en
-   webhooks firmados. Un secreto en el código es CRÍTICO y se pide rotarlo.
+   webhooks firmados. Un secreto en el código es CRÍTICO y se pide rotarlo. Revisar
+   también si se guarda la evidencia de disputes.md §2 y quién vigila los
+   contracargos.
 3. Reportar por impacto, sin preámbulo:
 
    ```
@@ -128,6 +145,9 @@ monto alterado, reembolso parcial) en el ambiente de integración y mostrar la s
   volver a auditar el commit exacto.
 
 ## Versiones
+
+- **v1.3** (2026-12-11): referencia de contracargos: evidencia por compra, modelo
+  de datos, flujo de respuesta, canal y plazo por proveedor, evidencia por motivo.
 
 - **v1.2** (tras correr los evals): el barrido de Webpay no aprueba solo con
   `status`; cobro confirmado sin transición local queda para revisión; efectos
