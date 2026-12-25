@@ -32,14 +32,21 @@ no lo arregla.
    el proyecto usa WordPress u otro producto de la lista, se quitan sus rutas.
 2. **La decisión depende de la ruta, no de quién pide.** Nada de adivinar por user agent
    o IP: un visitante o un buscador que pide una página normal recibe la página normal.
+   Pasar el rate limit tampoco activa la trampa: recibe un `429` normal, sin demora ni
+   claves falsas, porque una oficina o una red móvil comparten IP y un sistema reintenta.
    Ninguna página, sitemap ni `robots.txt` menciona las trampas, y sus respuestas llevan
    `X-Robots-Tag: noindex, nofollow` y `Cache-Control: no-store`.
 3. **La demora tiene cupo.** 12 s por respuesta, con tope de esperas simultáneas por IP
    (3) y por proceso (50). Sin cupo, `404` inmediato. La espera se cancela si el cliente
    se desconecta y no ocupa conexiones de BD ni workers. Sin cupo, un bot que abre miles
    de conexiones convierte la demora en una caída propia.
-   - En servidores con un worker por request (PHP-FPM, Gunicorn sync) o plataformas que
-     cobran por duración (funciones serverless): sin demora, o en el proxy o CDN.
+   - La espera es un temporizador del event loop (`await`), nunca un `sleep` bloqueante. No
+     usa un hilo, pero sí una conexión y memoria, también en el proxy que esté delante:
+     el cupo cabe holgado en el límite de conexiones de ambos.
+   - En servidores con un worker por request (PHP-FPM, Gunicorn sync), sin demora:
+     `delayMs: 0` o su equivalente.
+   - En serverless (Vercel, Lambda), sin demora: cada espera puede ocupar una ejecución y
+     cobrarse. `404` inmediato o bloqueo en el firewall de la plataforma.
 4. **Claves falsas que avisan.** El `.env` falso trae claves distintas por visitante,
    generadas y verificables con HMAC, sin guardarlas. No dan acceso a nada, no usan
    el formato ni el dominio de un tercero y no revelan nombres internos reales.
@@ -58,8 +65,11 @@ no lo arregla.
    trampa y día), sin una alerta por request. Se registra el visitante anónimo, no la IP
    ni el cuerpo del request. Solo el uso de una clave falsa despierta a alguien.
 8. **Nada sale del servidor propio.** No se escanea, ataca ni contacta al origen. No se
-   bloquean IP de forma permanente: son compartidas y de nubes públicas.
-9. **Se puede apagar.** `BOT_TRAPS=off` desactiva todo sin desplegar código. Se apaga
+   bloquean IP de forma permanente: son compartidas y de nubes públicas. A una IP que
+   cayó en la trampa se le puede bajar el rate limit por un rato (una hora), en memoria y
+   con vencimiento. Los webhooks firmados de bancos y proveedores quedan fuera de esa baja.
+9. **Se puede apagar.** `BOT_TRAPS=off` desactiva todo sin cambiar código (en
+   Vercel la variable rige desde el siguiente despliegue). Se apaga
    durante auditorías de seguridad autorizadas, porque los escáneres reportarán un `.env`
    expuesto que es falso. Conviene dejarlo escrito en `docs/rules/`.
 
@@ -94,8 +104,9 @@ puede pedir un pago válido. Estos controles van antes que cualquier trampa:
 
 1. **Sin puerta pública.** El proceso que paga no recibe tráfico de internet: toma
    órdenes de una cola o por red privada. Si el proveedor exige webhooks, se expone solo
-   esa ruta, con firma verificada. Las trampas van en el servicio público, nunca en el
-   proceso que paga.
+   esa ruta, con firma verificada. Las trampas van en un proceso o contenedor aparte,
+   nunca en el que paga (ver [Proceso aparte](#proceso-aparte)): si se saturan, caen ellas
+   y no los pagos.
 2. **Claves con el mínimo permiso**, separadas por ambiente, solo en ese proceso, con
    lista de IP permitidas en el proveedor si la ofrece y rotación ensayada.
 3. **Topes fuera del código:** límite por operación y por día en el proveedor o banco,
@@ -124,9 +135,16 @@ del primer valor de `X-Forwarded-For`, que el cliente puede inventar.
 Next.js 16 (`proxy.ts`, corre en Node):
 
 ```ts
-const traps = process.env.BOT_TRAPS === "off"
-  ? null
-  : createBotTraps({ secret: process.env.BOT_TRAPS_SECRET!, onHit: countTrapHit });
+function setUpTraps() {
+  if (process.env.BOT_TRAPS === "off") return null;
+  try {
+    return createBotTraps({ secret: process.env.BOT_TRAPS_SECRET, onHit: countTrapHit });
+  } catch (error) {
+    console.error("Trampas para bots desactivadas", error); // nunca botar el servidor por esto
+    return null;
+  }
+}
+const traps = setUpTraps();
 
 export async function proxy(request: NextRequest) {
   const ip = request.headers.get("x-real-ip") ?? "unknown";
@@ -136,6 +154,9 @@ export async function proxy(request: NextRequest) {
 export const config = { matcher: ["/((?!_next/static|_next/image).*)"] };
 ```
 
+Sin `BOT_TRAPS_SECRET`, o con uno corto, el servidor arranca sin trampas y lo deja en el
+log: una capa adicional no puede impedir que el servicio funcione.
+
 Trampa habitual: un `matcher` que excluye rutas con punto (`.*\\..*`) deja fuera
 `/.env` y `/backup.zip`.
 
@@ -143,7 +164,29 @@ Express o NestJS: `app.use(nodeMiddleware(traps, (req) => req.headers["x-real-ip
 antes de los archivos estáticos y del parser de cuerpo. En otros stacks se traducen las
 mismas reglas; detrás de un CDN, comprobar que no responda ni guarde estas rutas antes.
 
-En el login y la autenticación por token:
+### Proceso aparte
+
+Obligatorio si el servidor mueve dinero; opcional en el resto. El proxy o balanceador
+envía **solo** las rutas de la lista a un servicio con límite propio de memoria y
+conexiones, sin acceso a la BD, a la red interna ni a otra variable que
+`BOT_TRAPS_SECRET`:
+
+```js
+const traps = createBotTraps({ secret: process.env.BOT_TRAPS_SECRET, onHit: countTrapHit });
+const trap = nodeMiddleware(traps, (req) => req.headers["x-real-ip"] ?? req.socket.remoteAddress);
+http.createServer((req, res) =>
+  trap(req, res, () => res.writeHead(404).end())
+).listen(process.env.PORT);
+```
+
+El servicio con el login usa el mismo secreto para reconocer las claves falsas. Si la
+plataforma no permite enviar rutas a otro servicio, las trampas van en el servicio
+público que no paga, o no se instalan.
+
+### Alertas y rate limit
+
+`onHit` recibe `{ trap, visitor, waited, ip }`. La `ip` es solo para bajar el rate limit en
+memoria: no se registra. En el login y la autenticación por token:
 
 ```ts
 const visitor = traps?.decoyVisitor(password);
@@ -159,6 +202,8 @@ Pruebas del proyecto, con `delayMs` corto:
 2. `/.env` y `/.git/config` responden con la trampa y `noindex`; la portada no cambia.
 3. Con miles de pedidos simultáneos a `/.env` se respeta el cupo, el resto recibe `404`
    de inmediato y la portada sigue respondiendo en su tiempo normal.
-4. Una clave del `.env` falso usada en el login produce el error normal y una alerta.
-5. Tras desplegar, `curl -i https://<dominio>/.env` devuelve claves falsas: comparar sus
+4. Una IP que pasa el rate limit en una ruta normal recibe `429` sin demora ni trampa.
+5. Una clave del `.env` falso usada en el login produce el error normal y una alerta.
+6. Sin `BOT_TRAPS_SECRET` y con `BOT_TRAPS=off` el servidor funciona normal, sin trampas.
+7. Tras desplegar, `curl -i https://<dominio>/.env` devuelve claves falsas: comparar sus
    nombres y valores con los reales antes de darlo por bueno.

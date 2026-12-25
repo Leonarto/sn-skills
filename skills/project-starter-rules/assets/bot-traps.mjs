@@ -31,6 +31,13 @@ export function matchTrap(pathname) {
   return RULES.find(([, pattern]) => pattern.test(path))?.[0] ?? null;
 }
 
+/**
+ * @param {{
+ *   secret: string | undefined, delayMs?: number, maxWaiting?: number, maxWaitingPerIp?: number,
+ *   bomb?: boolean, maxBombsPerDay?: number, extraEnv?: string,
+ *   onHit?: (hit: { trap: string, visitor: string, waited: boolean, ip: string }) => void,
+ * }} options
+ */
 export function createBotTraps({
   secret,
   delayMs = 12_000,
@@ -139,7 +146,7 @@ export function createBotTraps({
 
     const id = visitorOf(ip);
     const waited = await wait(ip, request.signal);
-    onHit({ trap, visitor: id.toString("hex"), waited });
+    onHit({ trap, visitor: id.toString("hex"), waited, ip }); // ip: solo para rate limit, no registrarla
 
     const reply = (body, type, status = 200, extra = {}) =>
       new Response(request.method === "HEAD" ? null : body, {

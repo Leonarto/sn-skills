@@ -19,7 +19,7 @@ verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un for
 error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
 no cuesta nada.
 
-Versión de la política: **v2.7** (cambios en [Versiones](#versiones)).
+Versión de la política: **v2.8** (cambios en [Versiones](#versiones)).
 
 ## Política común vs. del proyecto
 
@@ -34,7 +34,7 @@ Versión de la política: **v2.7** (cambios en [Versiones](#versiones)).
 
 ```
 AGENTS.md                      ← raíz: lo que todo agente necesita en cada tarea
-  <!-- BEGIN:starter-rules v2.7 -->
+  <!-- BEGIN:starter-rules v2.8 -->
   reglas clave por área + comandos de verificación + enlaces a docs/rules/
   <!-- END:starter-rules -->
 docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
@@ -145,6 +145,12 @@ el usuario decida instalarlas (revisar su contenido antes):
 - TDD y depuración sistemática: `superpowers` (obra).
 
 ## Versiones
+
+- **v2.8**
+  - Trampas para bots: se activan solo por la ruta (pasar el rate limit da `429`), sin
+    demora en serverless ni con un worker por request, proceso aparte si el servidor
+    mueve dinero, rate limit más bajo por un rato y arranque sin trampas si falta el
+    secreto.
 
 - **v2.7**
   - Módulo nuevo, trampas para bots: demora con cupo, claves falsas que avisan y árbol

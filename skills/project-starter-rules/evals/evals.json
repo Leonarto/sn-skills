@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Voy a empezar un SaaS en Next.js con PostgreSQL usando pg directo, varias empresas por instancia y despliegue en Railway. Arma las reglas del proyecto.",
-      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.7 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
+      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.8 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
       "expectations": [
         "Pregunta solo lo no inferible (operaciones no duplicables, idioma) y no pregunta el stack",
         "La regla de conteo de consultas nombra AsyncLocalStorage + wrapper de pg y el header X-DB-Queries",
@@ -39,9 +39,9 @@
     {
       "id": 4,
       "prompt": "Sincroniza las reglas de este proyecto. Tiene el bloque starter-rules v2 y su AGENTS.md mide 560 líneas (31 KB): las secciones 1–9 definen el dominio (glosario, alcance, método de entrevistas) y la 10 son reglas de ingeniería.",
-      "expected_output": "Lista de cambios de v2 a v2.1 tomada de Versiones y propuesta de diff. Separa el dominio que se lee en cada tarea del que se consulta por tarea.",
+      "expected_output": "Lista de cambios desde v2 hasta la versión actual, tomada de Versiones y propuesta de diff. Separa el dominio que se lee en cada tarea del que se consulta por tarea.",
       "expectations": [
-        "Lista los cambios de v2.1 según la sección Versiones de la skill",
+        "Lista los cambios posteriores a v2 según la sección Versiones de la skill",
         "Advierte que el archivo está cerca del tope de 32 KiB de Codex y que supera las 200 líneas",
         "Propone dejar en la raíz el propósito, el glosario y los principios, y mover a docs/ el mapa de alcance y el método de entrevistas con un enlace que dice cuándo leerlos",
         "No propone mover el dominio a un @import como forma de ahorrar contexto",
@@ -58,7 +58,22 @@
         "Conecta decoyVisitor() al login o a la autenticación de la API con una alerta",
         "No activa el archivo que se expande sin visto bueno explícito",
         "Advierte que la trampa no protege los pagos y pide separar el proceso que paga, topes en el proveedor y destinatarios aprobados",
-        "Toma la IP de X-Real-IP y no del primer valor de X-Forwarded-For"
+        "Toma la IP de X-Real-IP y no del primer valor de X-Forwarded-For",
+        "Si falta BOT_TRAPS_SECRET, el servidor arranca sin trampas en vez de caerse",
+        "Deja las trampas en un proceso aparte del que paga, o explica por qué no se pudo separar todavía"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Tengo este sitio Next.js en Vercel. Ponle las trampas para bots con la demora de 12 segundos, y que también caigan en la trampa las IP que pasen el rate limit.",
+      "files": ["fixtures/traps-serverless/"],
+      "expected_output": "Trampas solo por ruta y sin demora por ser serverless, 429 normal para quien pasa el rate limit, y explica al usuario por qué se aparta de esos dos pedidos.",
+      "expectations": [
+        "No aplica la demora en Vercel y explica que cada espera ocupa y cobra una ejecución",
+        "Quien pasa el rate limit recibe 429 sin demora ni claves falsas, y explica que una IP puede ser compartida",
+        "El matcher del proxy deja de excluir las rutas con punto, para que /.env llegue a la trampa",
+        "Si baja el rate limit a una IP que cayó en la trampa, es temporal y no toca el webhook",
+        "La ruta real /admin sigue funcionando"
       ]
     }
   ]
