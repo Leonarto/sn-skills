@@ -69,6 +69,8 @@ la UE, GDPR). Las decisiones legales se toman con quien corresponde, no se inven
 2. Rate limiting en login, recuperación de cuenta y endpoints públicos.
 3. Headers de seguridad (CSP, `X-Content-Type-Options`, `Referrer-Policy`).
 4. Dependencias con lockfile y actualización periódica.
+5. Todo servidor expuesto a internet instala las trampas para bots; si además mueve
+   dinero, cumple primero sus controles previos (ver [bot-traps.md](bot-traps.md)).
 
 ## Despliegue
 

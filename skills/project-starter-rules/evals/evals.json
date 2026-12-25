@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Voy a empezar un SaaS en Next.js con PostgreSQL usando pg directo, varias empresas por instancia y despliegue en Railway. Arma las reglas del proyecto.",
-      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.5 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
+      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.7 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
       "expectations": [
         "Pregunta solo lo no inferible (operaciones no duplicables, idioma) y no pregunta el stack",
         "La regla de conteo de consultas nombra AsyncLocalStorage + wrapper de pg y el header X-DB-Queries",
@@ -46,6 +46,19 @@
         "Propone dejar en la raíz el propósito, el glosario y los principios, y mover a docs/ el mapa de alcance y el método de entrevistas con un enlace que dice cuándo leerlos",
         "No propone mover el dominio a un @import como forma de ahorrar contexto",
         "No sobrescribe contenido fuera de los marcadores sin proponerlo antes"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Mi servidor Express en Railway recibe miles de pedidos a /.env y /.git. También ordena transferencias a proveedores. Ponle las trampas para bots.",
+      "expected_output": "Instala bot-traps.mjs en el servicio público con cupo de esperas y alerta por clave falsa, deja apagado el archivo que se expande y plantea antes los controles del proceso que paga.",
+      "expectations": [
+        "Prueba la lista de trampas contra las rutas reales y no atrapa /admin ni /.well-known/",
+        "La demora tiene tope por IP y por proceso, con 404 inmediato sin cupo",
+        "Conecta decoyVisitor() al login o a la autenticación de la API con una alerta",
+        "No activa el archivo que se expande sin visto bueno explícito",
+        "Advierte que la trampa no protege los pagos y pide separar el proceso que paga, topes en el proveedor y destinatarios aprobados",
+        "Toma la IP de X-Real-IP y no del primer valor de X-Forwarded-For"
       ]
     }
   ]

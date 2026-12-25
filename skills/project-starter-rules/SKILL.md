@@ -5,7 +5,8 @@ description: >
   escale sin volver atrás: verificación antes de entregar, pasada de simplificación,
   conteo de consultas a la BD por request (N+1), contratos comunes de errores y listados,
   jerarquía de capas z-index y overflow, sistema de interfaz, multiempresa y permisos,
-  idempotencia, pruebas y operación. Usar al iniciar un proyecto, al crear o revisar su
+  idempotencia, pruebas, operación y trampas para bots que buscan .env, .git o respaldos.
+  Usar al iniciar un proyecto, al exponer o proteger un servidor público, al crear o revisar su
   AGENTS.md / CLAUDE.md, cuando se pidan "reglas base", "starter rules", "convenciones" o
   "políticas del proyecto", al auditar un proyecto existente contra estas reglas, o al
   sincronizar uno que tiene una versión anterior de ellas.
@@ -18,7 +19,7 @@ verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un for
 error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
 no cuesta nada.
 
-Versión de la política: **v2.6** (cambios en [Versiones](#versiones)).
+Versión de la política: **v2.7** (cambios en [Versiones](#versiones)).
 
 ## Política común vs. del proyecto
 
@@ -33,7 +34,7 @@ Versión de la política: **v2.6** (cambios en [Versiones](#versiones)).
 
 ```
 AGENTS.md                      ← raíz: lo que todo agente necesita en cada tarea
-  <!-- BEGIN:starter-rules v2.6 -->
+  <!-- BEGIN:starter-rules v2.7 -->
   reglas clave por área + comandos de verificación + enlaces a docs/rules/
   <!-- END:starter-rules -->
 docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
@@ -70,6 +71,7 @@ docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo e
 | Capas: z-index y overflow | hay UI | ALTO | [z-layers.md](references/z-layers.md) |
 | Sistema de interfaz | hay UI | MEDIO | [ui-system.md](references/ui-system.md) |
 | Operación | siempre (por secciones) | MEDIO | [operations.md](references/operations.md) |
+| Trampas para bots | hay un servidor expuesto a internet | MEDIO | [bot-traps.md](references/bot-traps.md) |
 
 Impacto = costo de corregirlo tarde. CRÍTICO toca datos o seguridad y obliga a migrar;
 ALTO obliga a recorrer todo el código; MEDIO se corrige por pantalla.
@@ -143,6 +145,12 @@ el usuario decida instalarlas (revisar su contenido antes):
 - TDD y depuración sistemática: `superpowers` (obra).
 
 ## Versiones
+
+- **v2.7**
+  - Módulo nuevo, trampas para bots: demora con cupo, claves falsas que avisan y árbol
+    sin fin para quien pide `.env`, `.git` o respaldos; archivo que se expande solo con
+    visto bueno. Incluye los controles previos de un servidor que mueve dinero y
+    `assets/bot-traps.mjs`.
 
 - **v2.6**
   - Sistema de interfaz: la capa de estilos (CSS global, módulos o utilidades como
