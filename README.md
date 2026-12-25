@@ -14,6 +14,7 @@ proyectos.
 | [seo](skills/seo/SKILL.md) | SEO con cuatro sub-áreas: técnico (rastreo, indexación, metadatos, rendimiento), datos estructurados, AI SEO (bots de IA, llms.txt, ser citado por asistentes y cómo medirlo) e internacional y local (hreflang, Chile, Perfil de Negocio). Adaptadores Next.js y Astro. |
 | [marketing](skills/marketing/SKILL.md) | Marketing para quien construye el producto: landing pages y conversión, analítica y eventos, email y entregabilidad, contenido y textos, y el marco legal (Chile, EE. UU., UE). |
 | [chilean-vat](skills/chilean-vat/SKILL.md) | IVA chileno para empresas contribuyentes: si el IVA de una compra es crédito fiscal recuperable, servicios digitales extranjeros (RUT con el proveedor, factura de compra), exportación de servicios, ventas y F29, con tabla de casos y lista de chequeo antes de pagar. |
+| [continuous-improvement](skills/continuous-improvement/SKILL.md) | Mejoramiento continuo: ciclo de medir, encontrar la mayor restricción, cambiar una cosa, volver a medir y proteger. Primera sub-área: rendimiento (qué lugares analizar, en qué etapa, flame graphs, trazas, `EXPLAIN`, pruebas de carga y herramientas por lenguaje), con un script que resume perfiles `.cpuprofile`. |
 
 ## Instalación
 
@@ -28,6 +29,7 @@ ln -s "$PWD/skills/international-payments" ~/.claude/skills/international-paymen
 ln -s "$PWD/skills/seo" ~/.claude/skills/seo
 ln -s "$PWD/skills/marketing" ~/.claude/skills/marketing
 ln -s "$PWD/skills/chilean-vat" ~/.claude/skills/chilean-vat
+ln -s "$PWD/skills/continuous-improvement" ~/.claude/skills/continuous-improvement
 ```
 
 ## Convenciones

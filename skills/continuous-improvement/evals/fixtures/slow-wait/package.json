@@ -1,0 +1,1 @@
+{ "name": "slow-wait", "private": true, "type": "module", "scripts": { "bench": "node src/bench.mjs" } }

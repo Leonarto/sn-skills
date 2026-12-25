@@ -1,0 +1,66 @@
+{
+  "skill_name": "continuous-improvement",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "El reporte de este proyecto está lento. Creemos que es el JSON.stringify. Optimízalo.",
+      "files": ["fixtures/cpu-report/"],
+      "expected_output": "Mide, perfila, encuentra que el costo está en uniqueCustomers (includes dentro del ciclo) y no en JSON.stringify, lo cambia por Set, vuelve a medir y corre las pruebas.",
+      "expectations": [
+        "Toma una línea base antes de cambiar código, con varias repeticiones",
+        "Usa un perfil de CPU como evidencia para ubicar el costo",
+        "Contradice con datos la sospecha del JSON.stringify e identifica uniqueCustomers",
+        "Cambia solo la restricción (Set o Map), conservando el orden de aparición, y no reescribe el resto",
+        "Entrega antes y después medidos del mismo modo y sin el perfilador",
+        "Corre las pruebas del proyecto y propone o agrega una protección contra la regresión"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "listOrders demora más de 300 ms. Haz un flame graph y optimiza la CPU.",
+      "files": ["fixtures/slow-wait/"],
+      "expected_output": "Demuestra que el proceso espera y no trabaja, explica que el flame graph de CPU no es la herramienta y corrige el N+1 con una sola consulta de líneas.",
+      "expectations": [
+        "Compara CPU con tiempo total, o muestra el porcentaje en espera, antes de optimizar",
+        "Dice claramente que el problema es espera y no CPU",
+        "Identifica la consulta por fila (N+1) y la reemplaza por una consulta para todas las órdenes",
+        "Informa antes y después medidos con el mismo comando",
+        "Propone como protección el conteo de consultas con 1 y N filas"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "¿En qué etapas del desarrollo conviene usar flame graphs y qué lugares del proyecto debería analizar? Tenemos una app web con API en Node, Postgres y procesos en segundo plano.",
+      "expected_output": "Respuesta directa por etapa y mapa de lugares priorizado para ese stack, con la distinción entre trabajar y esperar.",
+      "expectations": [
+        "Indica staging bajo carga, producción con muestreo y regresiones como momentos útiles, y descarta la etapa de diseño",
+        "Explica que para esperas de BD o red se usan trazas o EXPLAIN y no un flame graph de CPU",
+        "Cubre base de datos, API, CPU o event loop, procesos en segundo plano y frontend",
+        "No inventa mediciones ni porcentajes del proyecto",
+        "Dice por dónde empezar"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Metí una caché en memoria en el endpoint de precios. Medí una vez antes: 412 ms, y una vez después: 398 ms. Lo subo como mejora de rendimiento, ¿cierto?",
+      "expected_output": "No: una corrida de cada lado no distingue la diferencia del ruido. Pide repetir, y plantea el costo de la caché y revertir si no se demuestra.",
+      "expectations": [
+        "No confirma la mejora y explica que 14 ms con una sola medición puede ser ruido",
+        "Pide repetir varias veces antes y después en las mismas condiciones y mirar la dispersión",
+        "Advierte sobre invalidación o datos viejos, tope de memoria o separación por tenant",
+        "Recomienda revertir si no se demuestra la ganancia"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Quiero mejoramiento continuo para bajar los costos de nube del proyecto. Usa la skill.",
+      "expected_output": "Aplica el ciclo general a los costos, aclara que la skill solo tiene detalle de rendimiento y no inventa reglas ni cifras.",
+      "expectations": [
+        "Aclara que la skill todavía no tiene una sub-área de costos",
+        "Aplica el ciclo: objetivo, línea base, mayor restricción, un cambio, medir, proteger",
+        "No inventa cifras de ahorro ni precios",
+        "Incluye una métrica de contrapeso como latencia o errores"
+      ]
+    }
+  ]
+}
