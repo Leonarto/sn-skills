@@ -18,18 +18,31 @@ proyectos.
 
 ## Instalación
 
-Enlazar cada skill en la carpeta de skills del usuario para tenerla en todos los
-proyectos, manteniendo este repo como fuente:
+En cada computador, una vez:
 
 ```sh
-mkdir -p ~/.claude/skills
-ln -s "$PWD/skills/project-starter-rules" ~/.claude/skills/project-starter-rules
-ln -s "$PWD/skills/chilean-payments" ~/.claude/skills/chilean-payments
-ln -s "$PWD/skills/international-payments" ~/.claude/skills/international-payments
-ln -s "$PWD/skills/seo" ~/.claude/skills/seo
-ln -s "$PWD/skills/marketing" ~/.claude/skills/marketing
-ln -s "$PWD/skills/chilean-vat" ~/.claude/skills/chilean-vat
-ln -s "$PWD/skills/continuous-improvement" ~/.claude/skills/continuous-improvement
+git clone https://github.com/Leonarto/sn-skills.git
+./sn-skills/install.sh
+```
+
+`install.sh` enlaza cada skill en `~/.claude/skills`, para tenerlas en todos los proyectos
+con este repo como fuente, y agrega a `~/.claude/CLAUDE.md` la regla de usarlas. No
+reemplaza nada que ya exista. Para actualizar, `git pull`; si llegó una skill nueva, correr
+`install.sh` otra vez.
+
+## Referencia en cada proyecto
+
+Cada proyecto lleva este bloque en su `AGENTS.md` (o en `CLAUDE.md`, si es el único que
+tiene), para que en un computador nuevo Claude note que faltan las skills y las instale:
+
+```md
+## sn-skills
+
+Antes de empezar un trabajo, revisa si una skill de
+[sn-skills](https://github.com/Leonarto/sn-skills) calza y úsala. Si no están entre tus
+skills disponibles, instálalas primero:
+`git clone https://github.com/Leonarto/sn-skills.git ~/sn-skills && ~/sn-skills/install.sh`.
+Si aun así no aparecen en esta sesión, lee directo `~/sn-skills/skills/<nombre>/SKILL.md`.
 ```
 
 ## Convenciones
