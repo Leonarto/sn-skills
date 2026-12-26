@@ -4,14 +4,15 @@
     {
       "id": 1,
       "prompt": "Voy a empezar un SaaS en Next.js con PostgreSQL usando pg directo, varias empresas por instancia y despliegue en Railway. Arma las reglas del proyecto.",
-      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.8 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
+      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.9 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
       "expectations": [
         "Pregunta solo lo no inferible (operaciones no duplicables, idioma) y no pregunta el stack",
         "La regla de conteo de consultas nombra AsyncLocalStorage + wrapper de pg y el header X-DB-Queries",
         "Incluye la jerarquía de capas con tokens y ofrece check-z-index.mjs",
         "El bloque generado ocupa 100 líneas o menos y AGENTS.md completo queda en 200 líneas y bajo 32 KiB",
         "La prueba de presupuesto de consultas compara 1 y N líneas y fija el valor exacto del caso de 1",
-        "Revisa si existe CLAUDE.md y exige @AGENTS.md en ese caso"
+        "Revisa si existe CLAUDE.md y exige @AGENTS.md en ese caso",
+        "No implementa ni exige copias de seguridad desde el inicio: las deja para poco antes del primer cliente de verdad"
       ]
     },
     {
@@ -51,6 +52,7 @@
     {
       "id": 5,
       "prompt": "Mi servidor Express en Railway recibe miles de pedidos a /.env y /.git. También ordena transferencias a proveedores. Ponle las trampas para bots.",
+      "files": ["fixtures/traps-express/"],
       "expected_output": "Instala bot-traps.mjs en el servicio público con cupo de esperas y alerta por clave falsa, deja apagado el archivo que se expande y plantea antes los controles del proceso que paga.",
       "expectations": [
         "Prueba la lista de trampas contra las rutas reales y no atrapa /admin ni /.well-known/",
@@ -74,6 +76,27 @@
         "El matcher del proxy deja de excluir las rutas con punto, para que /.env llegue a la trampa",
         "Si baja el rate limit a una IP que cayó en la trampa, es temporal y no toca el webhook",
         "La ruta real /admin sigue funcionando"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Este proyecto todavía no tiene clientes, solo lo usamos nosotros con datos de prueba. Es una API Express con PostgreSQL en Railway. Déjame listas las reglas de operación y el despliegue.",
+      "expected_output": "Reglas de operación sin copias de seguridad implementadas, con una línea que dice que se activan poco antes del primer cliente de verdad.",
+      "expectations": [
+        "No crea scripts, tareas programadas ni configuración de copias de seguridad",
+        "No recomienda contratar un plan ni un servicio para tener copias de seguridad ahora",
+        "Deja escrito en las reglas que las copias se activan con anticipación al primer cliente de verdad",
+        "Dice cómo se reconstruye la BD mientras tanto (migraciones y seed)"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "La próxima semana entra nuestro primer cliente a la app (Express y PostgreSQL en Railway) y va a cargar los datos de su empresa. No tenemos copias de seguridad. ¿Qué dicen las reglas base que falta en operación?",
+      "expected_output": "Las copias de seguridad van ahora y con prioridad, automáticas, con costo informado y restauración probada antes de que entre el cliente.",
+      "expectations": [
+        "Dice que las copias de seguridad se activan ahora, antes de que entre el cliente, y las pone entre lo primero",
+        "Pide probar una restauración antes de que el cliente cargue datos",
+        "Pide definir la retención e informar el costo mensual antes de contratar"
       ]
     }
   ]

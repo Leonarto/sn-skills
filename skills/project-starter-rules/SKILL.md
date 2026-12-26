@@ -19,7 +19,7 @@ verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un for
 error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
 no cuesta nada.
 
-Versión de la política: **v2.8** (cambios en [Versiones](#versiones)).
+Versión de la política: **v2.9** (cambios en [Versiones](#versiones)).
 
 ## Política común vs. del proyecto
 
@@ -34,7 +34,7 @@ Versión de la política: **v2.8** (cambios en [Versiones](#versiones)).
 
 ```
 AGENTS.md                      ← raíz: lo que todo agente necesita en cada tarea
-  <!-- BEGIN:starter-rules v2.8 -->
+  <!-- BEGIN:starter-rules v2.9 -->
   reglas clave por área + comandos de verificación + enlaces a docs/rules/
   <!-- END:starter-rules -->
 docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
@@ -85,7 +85,7 @@ Copiar este checklist y marcarlo:
 ```
 - [ ] 1. Detectar stack: manifiestos, CI, despliegue, ORM, UI kit, runner de pruebas
 - [ ] 2. Preguntar solo lo no inferible: ¿UI? ¿BD propia? ¿multiempresa? ¿operaciones
-        no duplicables? idioma
+        no duplicables? ¿clientes de verdad, o fecha del primero? idioma
 - [ ] 3. Elegir módulos (tabla) y anotar los descartados con motivo
 - [ ] 4. Escribir docs/rules/<módulo>.md con nombres, rutas y comandos reales
 - [ ] 5. Escribir el bloque en AGENTS.md (bloque ≤ 100 líneas, archivo ≤ 200 y
@@ -134,6 +134,9 @@ respetar las excepciones documentadas.
 - En el idioma de la documentación técnica del proyecto (puede no ser el de la
   interfaz: UI en español con código y docs en inglés → reglas en inglés). Frases cortas.
 - Lo incierto queda como decisión pendiente, no como regla inventada.
+- Lo que agrega un gasto mensual espera a que haga falta. Las copias de seguridad no se
+  implementan ni se proponen al inicio: se activan poco antes del primer cliente de verdad
+  (ver [operations.md](references/operations.md#copias-de-seguridad)).
 
 ## Skills complementarias
 
@@ -145,6 +148,13 @@ el usuario decida instalarlas (revisar su contenido antes):
 - TDD y depuración sistemática: `superpowers` (obra).
 
 ## Versiones
+
+- **v2.9**
+  - Copias de seguridad solo con clientes de verdad: se activan unas dos semanas antes del
+    primero, no al iniciar el proyecto. Reemplaza la regla que las pedía siempre. Al
+    sincronizar, un proyecto sin clientes quita esa exigencia de sus reglas; las copias que
+    ya existan no se apagan sin visto bueno.
+  - Trampas para bots en un servidor que paga: al entregar se nombra cada control que falta.
 
 - **v2.8**
   - Trampas para bots: se activan solo por la ruta (pasar el rate limit da `429`), sin

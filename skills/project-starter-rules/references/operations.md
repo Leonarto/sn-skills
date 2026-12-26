@@ -78,4 +78,23 @@ la UE, GDPR). Las decisiones legales se toman con quien corresponde, no se inven
    manuales salvo excepción explícita.
 2. Migraciones antes de la nueva versión y compatibles con la anterior durante el
    despliegue.
-3. Backups automáticos de la BD con restauración probada al menos una vez.
+
+## Copias de seguridad
+
+Cuestan todos los meses (almacenamiento, plan superior del proveedor), así que se activan
+cuando hay algo que perder, no al iniciar el proyecto.
+
+1. **Sin clientes de verdad, no se implementan:** ni copias programadas, ni réplicas, ni un
+   plan más caro para tenerlas. Cliente de verdad es una persona o empresa ajena al equipo
+   que usa el producto con datos propios; demos, pilotos internos y datos de prueba no
+   cuentan. Mientras tanto la BD se reconstruye con migraciones y seed.
+2. **Se activan con algo de anticipación:** cuando el primer cliente tiene fecha, unas dos
+   semanas antes de que entre o de cargar sus datos, lo que ocurra primero. Si ya hay
+   clientes y no hay copias, es lo primero que se hace.
+3. Al activarlas: automáticas, con retención definida, costo mensual informado antes de
+   contratar y restauración probada una vez antes de que entre el cliente.
+4. En las reglas del proyecto queda una línea con el estado: "Copias de seguridad: no
+   todavía; se activan dos semanas antes del primer cliente" o desde cuándo están activas.
+5. En una auditoría, su ausencia sin clientes no es un hallazgo. Si el repo no dice si hay
+   clientes, se pregunta. Copias que ya existen sin clientes se informan con su costo; no
+   se apagan ni se borran sin visto bueno.

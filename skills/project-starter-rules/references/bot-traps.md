@@ -100,7 +100,9 @@ los respaldos inexistentes responden un `404` lento.
 ## Servidores que mueven dinero
 
 En un servidor que ordena pagos o transferencias, un atacante no necesita el `.env` si
-puede pedir un pago válido. Estos controles van antes que cualquier trampa:
+puede pedir un pago válido. Estos controles van antes que cualquier trampa. Al entregar se
+dice cuáles faltan, uno por uno; los que más se olvidan son los topes en el banco (3) y los
+destinatarios aprobados (4):
 
 1. **Sin puerta pública.** El proceso que paga no recibe tráfico de internet: toma
    órdenes de una cola o por red privada. Si el proveedor exige webhooks, se expone solo
