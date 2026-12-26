@@ -36,6 +36,8 @@ if (!opt.out) {
   process.exit(2)
 }
 const OUT = resolve(opt.out)
+const TMP = join(OUT, 'tmp')
+mkdirSync(TMP, { recursive: true })
 const skills = opt.skills?.split(',') ?? readdirSync(join(ROOT, 'skills'))
 const ids = opt.ids?.split(',').map(Number)
 
@@ -51,7 +53,10 @@ const RUN_SETTINGS = JSON.stringify({
 
 function claude(args, { cwd, input, timeoutMs }) {
   return new Promise((done) => {
-    const child = spawn('claude', args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] })
+    // Los agentes instalan dependencias en su carpeta temporal: que quede en --out y no en
+    // /tmp, que puede ser memoria con cuota.
+    const env = { ...process.env, CLAUDE_CODE_TMPDIR: TMP, TMPDIR: TMP }
+    const child = spawn('claude', args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] })
     let stdout = ''
     let stderr = ''
     const timer = setTimeout(() => child.kill('SIGTERM'), timeoutMs)

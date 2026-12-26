@@ -64,12 +64,13 @@ Para escribir una versión:
 ## Evals
 
 ```sh
-node scripts/run-evals.mjs --out /tmp/evals --skills seo --arms none,canonical,opus-5-6 --runs 2
+node scripts/run-evals.mjs --out ~/.cache/sn-skills-evals --skills seo --arms none,canonical,opus-5-6 --runs 2
 ```
 
 Se corren antes de subir cualquier cambio a una skill, incluidas sus versiones por modelo.
 Cada caso usa una carpeta propia, sin las skills ni la memoria del usuario, y otra llamada
-califica sin saber qué versión se probó. Consume del plan de Claude como cualquier sesión.
+califica sin saber qué versión se probó. Consume del plan de Claude como cualquier sesión. La carpeta de `--out` puede
+pesar varios GB: usar una en disco y borrarla al terminar.
 
 ## Referencia en cada proyecto
 
