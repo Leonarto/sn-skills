@@ -30,6 +30,47 @@ con este repo como fuente, y agrega a `~/.claude/CLAUDE.md` la regla de usarlas.
 reemplaza nada que ya exista. Para actualizar, `git pull`; si llegó una skill nueva, correr
 `install.sh` otra vez.
 
+## Versiones por modelo
+
+Las skills de `skills/` son las **canónicas**: mandan en objetivos, reglas y datos, y sirven
+para cualquier modelo. `models/<modelo>/<skill>/` guarda versiones que apuntan a lo mismo con
+menos texto, para un modelo que ya domina parte del trabajo. Solo existen donde los evals
+muestran que convienen; las demás skills usan la canónica.
+
+| Modelo | Con versión propia | Usan la canónica |
+| --- | --- | --- |
+| Opus 5.6 (`opus-5-6`) | chilean-payments, international-payments, marketing, seo | chilean-vat, continuous-improvement, project-starter-rules |
+
+Se instalan aparte, porque agregan un hook a `~/.claude/settings.json`:
+
+```sh
+./install.sh --por-modelo
+```
+
+El hook ([pick-model-skill.mjs](hooks/pick-model-skill.mjs)) corre cuando Claude pide una
+skill: si hay versión para el modelo que la pide, carga esa **en lugar** de la canónica, nunca
+las dos. Con otro modelo, o si algo falla, queda la canónica. Necesita Node y Claude Code
+2.1.345 o posterior. Al escribir `/skill` a mano se carga la canónica.
+
+Para escribir una versión:
+
+- Solo cambia `SKILL.md`. `references/`, `assets/` y `canonical.md` son enlaces a la canónica,
+  así los datos viven en un solo lugar.
+- Partir de los evals sin skill (`none`) y con la canónica: se recorta lo que el modelo ya
+  hace solo y se refuerza lo que omite.
+- `canonical-version` dice sobre qué versión se hizo. Si la canónica avanza,
+  `node scripts/check-models.mjs` falla hasta revisar la versión del modelo.
+
+## Evals
+
+```sh
+node scripts/run-evals.mjs --out /tmp/evals --skills seo --arms none,canonical,opus-5-6 --runs 2
+```
+
+Se corren antes de subir cualquier cambio a una skill, incluidas sus versiones por modelo.
+Cada caso usa una carpeta propia, sin las skills ni la memoria del usuario, y otra llamada
+califica sin saber qué versión se probó. Consume del plan de Claude como cualquier sesión.
+
 ## Referencia en cada proyecto
 
 Cada proyecto lleva este bloque en su `AGENTS.md` (o en `CLAUDE.md`, si es el único que

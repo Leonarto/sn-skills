@@ -1,0 +1,1 @@
+../../../skills/international-payments/SKILL.md
