@@ -42,7 +42,7 @@ opcional lo recuerda en Claude Code al terminar:
 
 El hook ([feature-review.mjs](hooks/feature-review.mjs)) corre cuando Claude termina de
 responder. Suma las líneas de código nuevas de la sesión, incluidas las de sus subagentes y sin
-contar pruebas, documentación, configuración ni cambios traídos por git. Desde 60 líneas agrega
+contar pruebas, documentación, configuración ni cambios traídos por git. Desde 200 líneas agrega
 un solo recordatorio y vuelve a contar desde cero; lo corregido en esa revisión no pide otra.
 Claude decide si de verdad terminó una feature. Fuera de ese momento no gasta tokens. Para
 quitarlo, borrar su entrada `Stop` de `~/.claude/settings.json`. Los dos opcionales se pueden

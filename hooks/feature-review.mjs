@@ -6,7 +6,7 @@ import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, re
 import { homedir, tmpdir } from 'node:os'
 import { basename, extname, join, resolve } from 'node:path'
 
-const MIN_LINES = 60 // líneas de código nuevas; menos que esto suele ser un arreglo
+const MIN_LINES = 200 // líneas de código nuevas; más bajo salta más seguido y gasta más
 const MAX_READ = 32 * 1024 * 1024
 const LIST = resolve(import.meta.dirname, '../skills/project-starter-rules/references/feature-review.md')
 const STATE_DIR = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'sn-skills/feature-review')
