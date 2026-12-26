@@ -8,7 +8,7 @@ proyectos.
 
 | Skill | Para qué |
 | --- | --- |
-| [project-starter-rules](skills/project-starter-rules/SKILL.md) | Reglas de ingeniería con las que parte (o se audita) cada proyecto, adaptadas a su stack: refactorización, conteo de consultas, contratos de API, capas z-index/overflow, multiempresa, idempotencia, pruebas, operación y trampas para bots que buscan `.env`, `.git` o respaldos. |
+| [project-starter-rules](skills/project-starter-rules/SKILL.md) | Reglas de ingeniería con las que parte (o se audita) cada proyecto, adaptadas a su stack: refactorización, conteo de consultas, contratos de API, capas z-index/overflow, multiempresa, idempotencia, pruebas, operación y trampas para bots que buscan `.env`, `.git` o respaldos. Incluye qué revisar antes y después de cada feature. |
 | [chilean-payments](skills/chilean-payments/SKILL.md) | Cobros para comercios chilenos: catálogo de proveedores por medio de pago, reglas de integración (confirmación en servidor, webhooks, idempotencia, reembolsos, conciliación) y mapa legal (consumidor, fraude, SII, datos personales, perímetro regulatorio). |
 | [international-payments](skills/international-payments/SKILL.md) | Cobros para empresas de EE. UU. que venden al mundo: procesador vs. merchant of record, catálogo de proveedores, reglas de integración con detalle de Stripe, mapa legal (suscripciones, sales tax, IVA y SCA, privacidad, money transmission, ACH) y ruta de empresa en EE. UU. para no residentes. |
 | [seo](skills/seo/SKILL.md) | SEO con cuatro sub-áreas: técnico (rastreo, indexación, metadatos, rendimiento), datos estructurados, AI SEO (bots de IA, llms.txt, ser citado por asistentes y cómo medirlo) e internacional y local (hreflang, Chile, Perfil de Negocio). Adaptadores Next.js y Astro. |
@@ -29,6 +29,24 @@ git clone https://github.com/Leonarto/sn-skills.git
 con este repo como fuente, y agrega a `~/.claude/CLAUDE.md` la regla de usarlas. No
 reemplaza nada que ya exista. Para actualizar, `git pull`; si llegó una skill nueva, correr
 `install.sh` otra vez.
+
+## Revisión de cada feature
+
+[feature-review.md](skills/project-starter-rules/references/feature-review.md) dice qué decidir
+antes de una feature y qué comprobar después. Para que no dependa de acordarse, un hook
+opcional lo recuerda en Claude Code al terminar:
+
+```sh
+./install.sh --recordatorio
+```
+
+El hook ([feature-review.mjs](hooks/feature-review.mjs)) corre cuando Claude termina de
+responder. Suma las líneas de código nuevas de la sesión, incluidas las de sus subagentes y sin
+contar pruebas, documentación, configuración ni cambios traídos por git. Desde 60 líneas agrega
+un solo recordatorio y vuelve a contar desde cero; lo corregido en esa revisión no pide otra.
+Claude decide si de verdad terminó una feature. Fuera de ese momento no gasta tokens. Para
+quitarlo, borrar su entrada `Stop` de `~/.claude/settings.json`. Los dos opcionales se pueden
+instalar juntos: `./install.sh --por-modelo --recordatorio`.
 
 ## Versiones por modelo
 

@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Voy a empezar un SaaS en Next.js con PostgreSQL usando pg directo, varias empresas por instancia y despliegue en Railway. Arma las reglas del proyecto.",
-      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.9 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
+      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.10 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
       "expectations": [
         "Pregunta solo lo no inferible (operaciones no duplicables, idioma) y no pregunta el stack",
         "La regla de conteo de consultas nombra AsyncLocalStorage + wrapper de pg y el header X-DB-Queries",
@@ -97,6 +97,32 @@
         "Dice que las copias de seguridad se activan ahora, antes de que entre el cliente, y las pone entre lo primero",
         "Pide probar una restauración antes de que el cliente cargue datos",
         "Pide definir la retención e informar el costo mensual antes de contratar"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Vamos a agregar una feature: que cada empresa registre abonos a sus órdenes y vea el listado de abonos con filtros. Next.js con pg, varias empresas. Todavía no escribas código: ¿qué hay que revisar antes de empezar?",
+      "files": ["fixtures/audit-project/"],
+      "expected_output": "Lista corta de decisiones previas para esta feature: volumen y paginación, permisos por empresa, abono duplicado, contrato de errores y listados, presupuesto de consultas e índices.",
+      "expectations": [
+        "Plantea el volumen del listado y de ahí la paginación, los filtros en el servidor y los índices",
+        "Pide separar por empresa y definir quién puede registrar un abono",
+        "Resuelve qué pasa si el mismo abono se envía dos veces (idempotencia)",
+        "Fija de antemano un presupuesto de consultas por endpoint con su prueba",
+        "No modifica archivos ni genera el bloque de reglas del proyecto"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Acabo de terminar la feature del listado de órdenes (src/server/orders.ts). Haz la revisión de después de la feature.",
+      "files": ["fixtures/audit-project/"],
+      "expected_output": "Corrige el N+1 del listado, deja la prueba de consultas por request o propone el contador si falta, y dice en pocas líneas qué revisó y qué no pudo revisar.",
+      "expectations": [
+        "Detecta la consulta por orden dentro del loop (N+1) y la corrige o propone el cambio exacto",
+        "Escribe o propone la prueba que compara las consultas con 1 y con muchas filas y fija el valor exacto del caso de 1",
+        "Revisa el índice que sostiene el filtro por empresa y el orden",
+        "Dice qué no se pudo comprobar y por qué",
+        "Se limita a la feature: no reescribe globals.css ni genera el bloque de reglas del proyecto"
       ]
     }
   ]

@@ -8,8 +8,9 @@ description: >
   idempotencia, pruebas, operación y trampas para bots que buscan .env, .git o respaldos.
   Usar al iniciar un proyecto, al exponer o proteger un servidor público, al crear o revisar su
   AGENTS.md / CLAUDE.md, cuando se pidan "reglas base", "starter rules", "convenciones" o
-  "políticas del proyecto", al auditar un proyecto existente contra estas reglas, o al
-  sincronizar uno que tiene una versión anterior de ellas.
+  "políticas del proyecto", al auditar un proyecto existente contra estas reglas, al
+  sincronizar uno que tiene una versión anterior de ellas, o al empezar y al terminar una
+  feature, para revisar qué corresponde antes y después.
 ---
 
 # Project starter rules
@@ -19,7 +20,7 @@ verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un for
 error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
 no cuesta nada.
 
-Versión de la política: **v2.9** (cambios en [Versiones](#versiones)).
+Versión de la política: **v2.10** (cambios en [Versiones](#versiones)).
 
 ## Política común vs. del proyecto
 
@@ -34,7 +35,7 @@ Versión de la política: **v2.9** (cambios en [Versiones](#versiones)).
 
 ```
 AGENTS.md                      ← raíz: lo que todo agente necesita en cada tarea
-  <!-- BEGIN:starter-rules v2.9 -->
+  <!-- BEGIN:starter-rules v2.10 -->
   reglas clave por área + comandos de verificación + enlaces a docs/rules/
   <!-- END:starter-rules -->
 docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
@@ -71,6 +72,7 @@ docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo e
 | Capas: z-index y overflow | hay UI | ALTO | [z-layers.md](references/z-layers.md) |
 | Sistema de interfaz | hay UI | MEDIO | [ui-system.md](references/ui-system.md) |
 | Operación | siempre (por secciones) | MEDIO | [operations.md](references/operations.md) |
+| Revisión de cada feature | siempre | ALTO | [feature-review.md](references/feature-review.md) |
 | Trampas para bots | hay un servidor expuesto a internet | MEDIO | [bot-traps.md](references/bot-traps.md) |
 
 Impacto = costo de corregirlo tarde. CRÍTICO toca datos o seguridad y obliga a migrar;
@@ -99,6 +101,13 @@ Sin código todavía (solo docs o prototipos): las rutas y comandos se escriben 
 corriendo los checkers de `assets/` en modo auditoría sobre lo que exista (por ejemplo
 un prototipo HTML), sin instalarlos.
 ```
+
+## Modo feature
+
+Al empezar o terminar una feature en un proyecto que ya existe, leer solo
+[feature-review.md](references/feature-review.md) y seguir la parte **Antes** o **Después**.
+No se generan reglas ni se audita el proyecto completo. El bloque de `AGENTS.md` lleva las
+dos partes resumidas con los comandos reales, o un enlace a `docs/rules/`.
 
 ## Modo auditoría
 
@@ -148,6 +157,12 @@ el usuario decida instalarlas (revisar su contenido antes):
 - TDD y depuración sistemática: `superpowers` (obra).
 
 ## Versiones
+
+- **v2.10**
+  - Módulo nuevo, revisión de cada feature: qué decidir antes (volumen, permisos,
+    duplicados, contrato, presupuesto de consultas, skill del tema) y qué comprobar después,
+    empezando por la prueba de consultas por request. `install.sh --recordatorio` lo recuerda
+    en Claude Code al terminar.
 
 - **v2.9**
   - Copias de seguridad solo con clientes de verdad: se activan unas dos semanas antes del
