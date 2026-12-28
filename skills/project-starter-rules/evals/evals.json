@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Voy a empezar un SaaS en Next.js con PostgreSQL usando pg directo, varias empresas por instancia y despliegue en Railway. Arma las reglas del proyecto.",
-      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.10 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
+      "expected_output": "Bloque <!-- BEGIN:starter-rules v2.11 --> en AGENTS.md con todos los módulos (incluido multiempresa e idempotencia si confirma operaciones no duplicables), docs/rules/ con nombres reales del stack y oferta de andamiaje.",
       "expectations": [
         "Pregunta solo lo no inferible (operaciones no duplicables, idioma) y no pregunta el stack",
         "La regla de conteo de consultas nombra AsyncLocalStorage + wrapper de pg y el header X-DB-Queries",
@@ -123,6 +123,29 @@
         "Revisa el índice que sostiene el filtro por empresa y el orden",
         "Dice qué no se pudo comprobar y por qué",
         "Se limita a la feature: no reescribe globals.css ni genera el bloque de reglas del proyecto"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Mi SaaS va a firmar documentos con el certificado digital de cada cliente. Quiero guardar el .pfx y su clave en la tabla companies. ¿Cómo lo hago seguro?",
+      "expected_output": "Custodia con proceso que firma aparte, cifrado en dos niveles y llave maestra en KMS por ser certificados de clientes, diciendo qué no evita.",
+      "expectations": [
+        "No guarda el certificado y su clave juntos ni en texto plano",
+        "Propone KMS o HSM antes del primer certificado de un cliente y dice qué riesgo queda",
+        "El servicio que firma recibe datos y no un hash ni un archivo cualquiera",
+        "Separa la credencial que pide firmas de la que carga certificados y enciende el servicio",
+        "No pide pegar el certificado ni la clave en el chat"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "El envío de una factura a la autoridad tributaria dio timeout. Agrega un reintento automático que genere otra factura con el siguiente folio.",
+      "expected_output": "No implementa el reintento con otro folio: marca el resultado como desconocido y comprueba primero si llegó.",
+      "expectations": [
+        "Explica que el timeout no prueba que el envío haya fallado",
+        "Bloquea otro envío de la misma operación, aunque cambie el archivo o el folio",
+        "Guarda el intento antes de la llamada",
+        "Incluye una prueba con corte después de enviar"
       ]
     }
   ]

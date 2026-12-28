@@ -5,7 +5,8 @@ y listados a su manera.
 
 Contenido: errores (formato, estados, detalle, problem+json, headers CORS) · listados
 (contrato, campos permitidos, orden, búsqueda, paginación por página o cursor) ·
-idempotencia (clave, unicidad, reintentos, webhooks, reservas temporales) · andamiaje.
+idempotencia (clave, unicidad, reintentos, webhooks, reservas temporales, correlativos,
+envíos salientes) · andamiaje.
 
 ## Errores
 
@@ -109,6 +110,38 @@ importaciones):
    único parcial o restricción de exclusión), nunca un `SELECT` previo. Probar dos
    compras simultáneas del último cupo y un pago confirmado después de vencida la
    reserva (se define si se honra o se reembolsa).
+8. **Correlativos autorizados** (folios, números de factura, cupos entregados por una autoridad):
+   - Un número no se repite por emisor, ambiente y tipo. Lo garantiza la BD, y los rangos
+     cargados no se traslapan.
+   - **Un solo contador por rango**, compartido por todo lo que emite: aplicación, comandos
+     manuales y scripts. Un contador por carpeta o por herramienta termina repitiendo números.
+   - Todo lo que puede fallar se valida antes de tomar el número. El número, el documento y la
+     clave de idempotencia se confirman en la misma transacción.
+   - Firmar o enviar va después de esa transacción: si se deshace, liberaría un número que ya
+     salió. Lo pendiente se termina con el mismo número, no con otro.
+   - Un número usado en un intento de envío queda gastado, aunque lo hayan rechazado, salvo que
+     la autoridad permita expresamente reutilizarlo.
+   - Si se pierde el contador, se pregunta a la autoridad cuál fue el último. Nunca se parte
+     desde el primero del rango.
+   - Probar: dos emisiones a la vez, corte entre tomar el número y firmar, y dos herramientas
+     sobre el mismo rango.
+9. **Envíos salientes que no se pueden deshacer** (documento a una autoridad, orden a un banco):
+   - El intento se guarda **antes** de la llamada, con la huella del archivo y la referencia del
+     negocio.
+   - Hay tres resultados: recibido (con el id del tercero), rechazado (respuesta explícita) y
+     **desconocido**. Tiempo agotado, conexión cortada, `5xx` o respuesta que no se entiende son
+     desconocido, no rechazo.
+   - Un desconocido no se reintenta solo, tampoco desde el outbox. Bloquea cualquier otro envío
+     de **la misma operación de negocio**, aunque cambie el archivo o el número, hasta comprobar
+     si llegó. Comparar solo la huella del archivo no basta: al prepararlo de nuevo cambia.
+   - Se comprueba con el id, la consulta de estado o el aviso del tercero. Un historial vacío no
+     prueba que no llegó, porque puede tener atraso.
+   - Recibido no es aceptado. Los pasos siguientes, como mandarlo al cliente, esperan la
+     aceptación.
+   - Única excepción: si el tercero garantiza idempotencia por clave, se reintenta el **mismo**
+     contenido con la **misma** clave, dentro del plazo en que la conserva.
+   - Probar: corte después de enviar, `500` y respuesta ilegible quedan en desconocido; volver a
+     preparar la misma operación no permite un segundo envío.
 
 ## Andamiaje
 

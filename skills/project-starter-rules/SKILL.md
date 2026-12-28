@@ -5,8 +5,10 @@ description: >
   escale sin volver atrás: verificación antes de entregar, pasada de simplificación,
   conteo de consultas a la BD por request (N+1), contratos comunes de errores y listados,
   jerarquía de capas z-index y overflow, sistema de interfaz, multiempresa y permisos,
-  idempotencia, pruebas, operación y trampas para bots que buscan .env, .git o respaldos.
-  Usar al iniciar un proyecto, al exponer o proteger un servidor público, al crear o revisar su
+  idempotencia, folios y envíos sin respuesta, custodia de certificados y llaves de firma,
+  pruebas, operación y trampas para bots que buscan .env, .git o respaldos.
+  Usar al iniciar un proyecto, al exponer o proteger un servidor público, al guardar
+  certificados de clientes o reintentar un envío a una autoridad o banco, al crear o revisar su
   AGENTS.md / CLAUDE.md, cuando se pidan "reglas base", "starter rules", "convenciones" o
   "políticas del proyecto", al auditar un proyecto existente contra estas reglas, al
   sincronizar uno que tiene una versión anterior de ellas, o al empezar y al terminar una
@@ -20,7 +22,7 @@ verificables desde el primer commit. Arreglar un N+1, un z-index suelto o un for
 error distinto por endpoint después de 40 pantallas es caro; dejarlo como regla el día 1
 no cuesta nada.
 
-Versión de la política: **v2.10** (cambios en [Versiones](#versiones)).
+Versión de la política: **v2.11** (cambios en [Versiones](#versiones)).
 
 ## Política común vs. del proyecto
 
@@ -35,7 +37,7 @@ Versión de la política: **v2.10** (cambios en [Versiones](#versiones)).
 
 ```
 AGENTS.md                      ← raíz: lo que todo agente necesita en cada tarea
-  <!-- BEGIN:starter-rules v2.10 -->
+  <!-- BEGIN:starter-rules v2.11 -->
   reglas clave por área + comandos de verificación + enlaces a docs/rules/
   <!-- END:starter-rules -->
 docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo elegido
@@ -73,6 +75,7 @@ docs/rules/<módulo>.md         ← detalle adaptado al stack, uno por módulo e
 | Sistema de interfaz | hay UI | MEDIO | [ui-system.md](references/ui-system.md) |
 | Operación | siempre (por secciones) | MEDIO | [operations.md](references/operations.md) |
 | Revisión de cada feature | siempre | ALTO | [feature-review.md](references/feature-review.md) |
+| Custodia de llaves y firma | el servidor guarda o usa llaves, certificados o credenciales de una persona o empresa | CRÍTICO | [key-custody.md](references/key-custody.md) |
 | Trampas para bots | hay un servidor expuesto a internet | MEDIO | [bot-traps.md](references/bot-traps.md) |
 
 Impacto = costo de corregirlo tarde. CRÍTICO toca datos o seguridad y obliga a migrar;
@@ -157,6 +160,15 @@ el usuario decida instalarlas (revisar su contenido antes):
 - TDD y depuración sistemática: `superpowers` (obra).
 
 ## Versiones
+
+- **v2.11**
+  - Módulo nuevo, custodia de llaves y firma: dónde vive la llave maestra y qué no evita, proceso
+    que firma aparte, credenciales separadas, topes, registro encadenado y rotación.
+  - Idempotencia: correlativos autorizados con un solo contador, y envíos salientes con resultado
+    desconocido que bloquea la operación hasta comprobarla, también en el outbox.
+  - Operación: ambientes que no se cruzan, credencial de migraciones fuera del proceso público,
+    secretos fuera del chat, rate limiting detrás de un BFF y datos reales fuera del repo.
+  - Revisión de cada feature: el presupuesto de consultas previo lleva un número por endpoint.
 
 - **v2.10**
   - Módulo nuevo, revisión de cada feature: qué decidir antes (volumen, permisos,

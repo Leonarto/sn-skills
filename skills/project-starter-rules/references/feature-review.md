@@ -20,7 +20,9 @@ Son las decisiones que después cuesta cambiar. Se resuelven en el plan, en poca
 4. **Qué pasa si llega dos veces:** clave de idempotencia y transacción de cada operación
    que no se puede duplicar ([api-contracts.md](api-contracts.md#idempotencia)).
 5. **Contrato:** forma de los errores y de los listados ([api-contracts.md](api-contracts.md)).
-6. **Presupuesto de consultas** esperado por endpoint, para escribir su prueba junto con él.
+6. **Presupuesto de consultas:** un número máximo por cada endpoint, escrito en el plan aunque sea
+   estimado (por ejemplo, listado 3 y registro 5). Su prueba se escribe junto con el endpoint:
+   mismo conteo con 1 fila y con muchas, y dentro de ese máximo.
 7. **La skill del tema:**
 
    | Si la feature… | Skill |
@@ -30,6 +32,10 @@ Son las decisiones que después cuesta cambiar. Se resuelven en el plan, en poca
    | agrega o cambia una página pública | `seo` y `marketing` |
    | manda correos o mide eventos | `marketing` |
    | procesa mucho o parte de algo lento | `continuous-improvement`: medir antes de tocar |
+
+8. **Lo que no se puede deshacer:** si firma, gasta un correlativo o envía algo a un tercero,
+   dónde vive la llave ([key-custody.md](key-custody.md)) y qué pasa si no hay respuesta
+   ([api-contracts.md](api-contracts.md#idempotencia), puntos 8 y 9).
 
 ## Después
 
@@ -42,7 +48,8 @@ Se revisa el diff de la feature, no todo el proyecto. Cada punto termina en evid
 2. **Índices:** `EXPLAIN` de las consultas nuevas que filtran, ordenan o buscan en tablas que
    crecen.
 3. **Permisos y reintento:** pruebas de otra empresa, de cada rol sin permiso y de la misma
-   operación enviada dos veces.
+   operación enviada dos veces. Si envía algo a un tercero que no se puede deshacer, también la
+   de un corte después de enviar.
 4. **Pantalla** en escritorio y a 390 px: carga, vacío, error y cómo salir de él; capas con
    tokens ([z-layers.md](z-layers.md)).
 5. **La skill del tema** que se usó antes: su lista de pruebas o de validación.

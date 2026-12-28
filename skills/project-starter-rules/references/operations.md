@@ -18,12 +18,30 @@ Elegir las secciones que apliquen al proyecto.
 2. Sin credenciales de un servicio externo (correo, WhatsApp, pagos, storage), la app
    funciona en local registrando los envíos localmente, sin salir a internet.
 3. Un comando para levantar todo en local (`npm run local`: BD + migraciones + dev).
+4. **Pruebas y producción no se cruzan por un dato.** Cada ambiente tiene sus credenciales y su
+   cliente con la dirección fija en el código; ningún campo de la solicitud elige el destino. El
+   servidor comprueba el ambiente por el contenido de la credencial o del rango cuando se puede,
+   no solo por su nombre. Lo que no se puede deshacer parte bloqueado en producción y se habilita
+   con una aprobación registrada. Probar: una credencial de pruebas falla en producción y al
+   revés, antes de salir a la red.
+5. **La credencial de migraciones no está en el proceso que atiende.** Usar otro rol en la
+   conexión no basta si la clave del dueño quedó en las variables del mismo servicio. Las
+   migraciones corren en un servicio o paso de CI aparte. Verificar: listar los **nombres** de las
+   variables del servicio público.
+6. **Un secreto no pasa por el chat ni por un agente.** La persona lo escribe en un campo oculto
+   de la terminal o en el gestor de secretos; nunca como argumento, porque queda en el historial y
+   en la lista de procesos. Al revisar configuración se muestran nombres, no valores. Los archivos
+   de llaves (`*.pfx`, `*.p12`, `*.pem`, `*.key`) se ignoran por extensión en todo el repo, además
+   de por carpeta, y viven fuera de él. Uno que se pegó en un chat o llegó a git se da por
+   filtrado y se reemplaza.
+7. Llaves o certificados de una persona o empresa: [key-custody.md](key-custody.md).
 
 ## Trabajos en segundo plano y notificaciones
 
 1. **Outbox:** el evento de negocio y sus envíos pendientes se guardan en la misma
    transacción que el cambio. Un worker los entrega con reintentos y backoff, sin
-   duplicar, respetando el tenant.
+   duplicar, respetando el tenant. Un envío que no se puede deshacer no se reintenta a ciegas
+   (ver [api-contracts.md](api-contracts.md#idempotencia), punto 9).
 2. Canales conectables (app, correo, luego otros); agregar uno no cambia a quien emite
    el evento. Plantillas por evento y canal.
 3. Destinatarios por permiso y alcance, no por nombre. Preferencias por persona dentro
@@ -61,12 +79,25 @@ la UE, GDPR). Las decisiones legales se toman con quien corresponde, no se inven
 4. Exportaciones con datos personales solo bajo demanda, con permiso propio y enlace de
    corta duración; quedan registradas.
 5. Sin datos personales en logs, errores ni herramientas de terceros sin necesidad.
+6. **Datos reales fuera del repo**, aunque sea privado: documentación, ejemplos, evidencias,
+   pruebas y mensajes de commit usan identificadores ficticios. El dato real vive en
+   configuración o en una carpeta ignorada, y el documento dice dónde encontrarlo. Un checker en
+   CI busca el formato del identificador nacional y correos, con una lista de los permitidos
+   (ficticios y contactos públicos). Uno que ya está en el historial se informa; reescribir el
+   historial lo decide el dueño.
 
 ## Seguridad base
 
 1. Sesiones en cookies `HttpOnly`, `Secure`, `SameSite`; protección CSRF en
    mutaciones si aplica.
-2. Rate limiting en login, recuperación de cuenta y endpoints públicos.
+2. Rate limiting en login, recuperación de cuenta y endpoints públicos, por IP y, donde hay
+   cuenta, también por cuenta. El de cuenta frena por un rato, no bloquea: si no, cualquiera
+   deja afuera a otra persona.
+   Si el login pasa por un servidor propio (BFF), la API ve la IP de **ese servidor**: todos
+   comparten un cupo y cualquiera deja al resto sin entrar. El límite por IP va en el primer
+   servidor que ve al visitante, o la IP viaja en un header que la API acepta solo de ese servidor.
+   Probar el recorrido completo: agotar el cupo desde una IP no bloquea a otra, y una IP inventada
+   en `X-Forwarded-For` no da intentos extra.
 3. Headers de seguridad (CSP, `X-Content-Type-Options`, `Referrer-Policy`).
 4. Dependencias con lockfile y actualización periódica.
 5. Todo servidor expuesto a internet instala las trampas para bots; si además mueve
